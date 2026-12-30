@@ -1,0 +1,19 @@
+const files=["index.html","rally.css","rally.js","manifest.webmanifest","img/apple-touch-icon.png","img/arena.webp","img/brand-day.webp","img/brand-night.webp","img/court-day.webp","img/court-night.webp","img/drive.webp","img/front.webp","img/guard.webp","img/icon-192.png","img/icon-512.png","img/impact.webp","img/net.webp","img/over.webp","img/ready.webp","img/yuna.webp","img/qr.png"],version=1798615232411
+const prefix='rally-v1-'+self.registration.scope+'-', nameOfCache=prefix+version
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+ const cache=await caches.open(nameOfCache)
+ await cache.addAll(files.map(f=>new Request(f,{cache:'reload'})))
+ await self.skipWaiting()
+})()))
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+ for(const k of await caches.keys())if(k.startsWith(prefix)&&k!==nameOfCache)await caches.delete(k)
+ await self.clients.claim()
+})()))
+self.addEventListener('fetch',event=>{
+ const url=new URL(event.request.url),base=self.registration.scope
+ if(event.request.method!=='GET'||!url.href.startsWith(base))return
+ url.hash='';url.search=''
+ const asset=url.href.slice(base.length)||'index.html'
+ if(files.includes(asset))event.respondWith(caches.open(nameOfCache).then(async c=>(await c.match(asset))||fetch(event.request)))
+})
+

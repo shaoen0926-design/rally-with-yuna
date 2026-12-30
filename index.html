@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f9f5ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>RALLY with YUNA｜羽球練習室</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RALLY">
+<meta name="description" content="和 Yuna 一起練羽球，從場區選招、分步學殺球、練習雙打輪轉。">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/apple-touch-icon.png"><link rel="icon" href="img/icon-192.png">
+<script>
+const read=(key,d)=>{try{return JSON.parse(localStorage.getItem('yuna.v1.'+key))??d}catch{return d}}
+const save=(k,v)=>{try{localStorage.setItem('yuna.v1.'+k,JSON.stringify(v))}catch{}}
+document.documentElement.dataset.theme=read('theme',matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')
+</script>
+<link rel="stylesheet" href="rally.css">
+</head>
+<body>
+<main data-page="home">
+<header>
+<button id="back" aria-label="返回"></button>
+<button class="brand" aria-label="RALLY with YUNA 首頁" id="brand"><img alt="" class="day" src="img/brand-day.webp"><img alt="" class="night" src="img/brand-night.webp"></button>
+<button id="lessonsMenu" aria-label="全部課程" data-icon="list"></button><button id="fav" aria-label="收藏正手殺球" aria-pressed="false"></button>
+<button id="theme"></button>
+<button id="install" aria-label="加入主畫面或分享"></button>
+</header>
+<section id="homePage" class="screen" aria-label="首頁">
+ <div class="hero">
+   <div class="heroCourt"></div>
+   <div class="coach"><img alt="Yuna 穿薰衣草紫無袖翻領球衣、白色百褶裙，右手持拍"></div>
+   <div class="heroCopy">
+     <div class="kicker"><span>✦</span> 今日訓練</div>
+     <h1>雙打攻防輪轉</h1>
+     <p lang="en">Doubles Rotation</p>
+     <div class="stats"><i data-icon="time"></i>10 分鐘 <em></em><i data-icon="people"></i>2 人</div>
+     <button id="startDaily" class="action"><i data-icon="play"></i>開始練習</button>
+   </div>
+   <button class="find" id="openSearch"><i data-icon="search"></i>搜尋技巧、戰術或影片<i data-icon="nextSmall"></i></button>
+ </div>
+ <div class="access">
+  <button id="atlas"><span></span>技巧圖鑑</button>
+  <button id="tactics"><span></span>戰術模擬</button>
+  <button id="library"><span></span>影音教室</button>
+  <button id="timer"><span></span>訓練計時</button>
+ </div>
+ <button class="promo" id="partner">
+   <span class="cover"></span>
+   <span class="hand"><i data-icon="racquet"></i>右手持拍</span>
+   <strong>球團隨機輪搭</strong>
+   <span id="partnerHint">30 秒找到搭檔站位</span>
+   <span class="configure">設定搭檔<i data-icon="nextSmall"></i></span>
+ </button>
+</section>
+<section id="courtPage" class="screen" aria-label="互動羽球場">
+ <div class="hero">
+   <div class="heroCourt"></div>
+   <div class="coach"><img alt="右手持拍的 Yuna 教練"></div>
+   <div class="heroCopy">
+   <h1>互動羽球場</h1>
+   <p>點選場區，查看技巧</p>
+   <button class="hand" id="rightInfo"><i data-icon="racquet"></i>右手持拍<i data-icon="info"></i></button>
+<button id="catalog">全部 24 課 <i data-icon="nextSmall"></i></button>
+   </div>
+ </div>
+ <div class="map" aria-label="選擇我方半場上的位置" role="group">
+  <svg viewBox="0 0 420 270" aria-hidden="true" class="floor">
+    <defs>
+     <linearGradient id="surface" x1=".2" y1="0" x2=".8" y2="1"><stop stop-color="var(--surface1)"/><stop offset=".53" stop-color="var(--surface2)"/><stop offset="1" stop-color="var(--surface3)"/></linearGradient>
+     <linearGradient id="beam"><stop stop-color="#7b39bd"/><stop offset=".28" stop-color="#e7b8ff"/><stop offset=".48" stop-color="#ae6ff0"/><stop offset=".8" stop-color="#7134a8"/><stop offset="1" stop-color="#56247c"/></linearGradient>
+     <pattern id="netGrid" patternUnits="userSpaceOnUse" width="4.6" height="4.6"><path d="M0 5V0H5" fill="none" stroke="#fff" stroke-width="1.3"/></pattern>
+     <linearGradient id="netBorder" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#eed0ff"/></linearGradient>
+    </defs>
+    <path d="M2 242L49 45H371L418 242V252Q418 264 404 264H16Q2 264 2 252Z" fill="var(--edge)"/>
+    <path d="M3 239L49 41Q50 36 56 36H364Q370 36 371 41L417 239Q420 254 405 254H15Q0 254 3 239Z" fill="url(#surface)" stroke="var(--line2)" stroke-width="1.1"/>
+    <g stroke="white" fill="none" stroke-width="2.5" opacity=".96" stroke-linejoin="round">
+     <path d="M57 43H363L406 243H14Z M77 43L37 243 M343 43L383 243 M44 103H376 M17 221H403 M210 103V243"/>
+     <path d="M210 43V103" opacity=".64" stroke-dasharray="3 4"/>
+    </g>
+    <path d="M58 39H362V10H58Z" fill="#a964ee85"/>
+    <path d="M58 39H362V10H58Z" fill="url(#netGrid)" stroke="url(#netBorder)" stroke-width="2.5"/>
+    <path d="M58 10H362" stroke="#fff" stroke-width="4"/>
+    <g fill="url(#beam)" stroke="#702ba2" stroke-width=".65"><rect x="51" y="6" width="12" height="42" rx="4"/><rect x="357" y="6" width="12" height="42" rx="4"/></g>
+    <g fill="#fff7ff"><ellipse cx="57" cy="6" rx="6" ry="3.7"/><ellipse cx="363" cy="6" rx="6" ry="3.7"/></g>
+  </svg>
+  <div id="zoneButtons"></div>
+ </div>
+ <div class="selection">
+  <h2 aria-live="polite"><i data-icon="pin"></i><span id="zoneTitle"></span></h2>
+  <div id="lessons"></div>
+ </div>
+</section>
+
+
+<section id="stage" aria-label="正手殺球分解圖">
+<div id="gym"></div>
+<div class="title">
+<div class="tag"><span id="pin"></span>右後場<i></i>右手持拍</div>
+<h1>正手殺球</h1>
+<p lang="en">Forehand Smash</p>
+</div>
+<div id="figure"></div>
+<div class="side">
+<button class="pill" id="bone" aria-pressed="false"></button>
+<button class="pill" id="flight" aria-label="查看示意圖">球路</button><button class="pill" id="guide" aria-pressed="true"></button>
+</div>
+<button id="pos" aria-label="放大分步細節"></button>
+</section>
+<section id="desk" aria-label="分步教學播放器">
+<div class="steps" aria-label="選擇動作步驟">
+<button><b>1</b>側身架拍</button><button><b>2</b>轉體引拍</button><button><b>3</b>高點擊球</button><button><b>4</b>隨揮回位</button>
+</div>
+<div class="transport">
+<button id="loop" aria-pressed="false" aria-label="循環播放"></button><button id="prev" aria-label="前一步"></button><button id="play" aria-label="播放分解圖"></button><button id="next" aria-label="下一步"></button><button id="speed" aria-label="設定播放速度"><span>1×</span></button>
+</div>
+<div class="note">
+<div class="avatar"><img alt="" id="portrait"></div>
+<div><div class="ntop"><div><em>Yuna</em> 小提醒</div><button id="voice" aria-pressed="false" aria-label="朗讀這一步的提示"></button></div>
+<p id="cue" aria-live="polite"></p></div>
+</div>
+</section>
+<nav id="lessonNav" aria-label="教學內容">
+<button id="demo"></button><button id="mistakes"></button><button id="videos"></button><button id="drill"></button>
+</nav>
+<nav id="baseNav" aria-label="主要選單"><button id="toHome"></button><button id="toPractice"></button><button id="saved"></button><button id="me"></button></nav></main>
+<dialog id="panel" aria-labelledby="panelTitle"><div class="bar"><button id="sheetBack" aria-label="返回清單" hidden></button><h2 id="panelTitle"></h2><button aria-label="關閉" id="close"></button></div><div id="content"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="rally.js"></script><script>if(location.protocol!=="file:"&&"serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(()=>{})</script>
+</body>
+</html>
