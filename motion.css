@@ -24,3 +24,28 @@
 .detailLine{display:flex;align-items:center;gap:12px;margin:6px 0}
 .detailLine button{color:var(--brand);background:var(--soft);font-size:22px}
 #detailCue{color:var(--brand);font-weight:700;font-size:15px}
+
+/* Four-person rally study */
+#stage.courtLesson.inMotion .title{display:block;inset:1.4cqw auto auto 4.1cqw;max-width:63cqw}
+#stage.courtLesson.inMotion .title h1{font-size:5.9cqw}
+#stage.courtLesson.inMotion .title p{font-size:3.3cqw;margin-top:0}
+#stage.courtLesson.inMotion #motionFocus{top:3.2cqw;font-size:3.18cqw;letter-spacing:0}
+#stage.courtLesson.inMotion #gym{opacity:.29}
+#stage.courtLesson.inMotion #pos{top:96cqw}
+#motionBar.isBoard.isStill:after{content:"四步站位圖"}
+#motionBar.isBoard #timeTrack i{background:none;left:8px;right:8px;width:auto;transform:translateY(-50%);opacity:1;pointer-events:none}
+#motionBar.isBoard #timeTrack i b{position:absolute;top:0;height:14px;width:2px;margin-left:-1px;background:var(--brand);border-radius:3px;opacity:.8}
+#motionBar.isBoard #motionTime{min-width:10cqw}
+.boardZoom{display:flex;align-items:center;justify-content:center;background:var(--soft);border-radius:16px;margin:10px auto;height:min(46svh,420px);overflow:hidden}
+.boardZoom #detailCanvas{display:block;object-fit:contain;border-radius:0;margin:0;height:100%;max-height:100%;background:none}
+#detailRole{text-align:center;color:var(--muted);font-size:14px;min-height:1.5em}
+.detailButtons{display:grid;grid-template-columns:1fr 1.15fr 1fr .9fr;gap:6px;margin:7px 0 10px}
+.detailButtons button{background:var(--soft);border-radius:14px;color:var(--brand);font-size:14px;font-weight:650;min-height:42px}
+.detailButtons #detailPlay{background:var(--gradient);color:#fff}
+@media(max-height:720px){.boardZoom{height:clamp(260px,calc(95svh - 283px),342px);margin:6px auto}.detailButtons button{font-size:13px}
+ #panel:has(.boardZoom){max-height:97svh;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+ #panel:has(.boardZoom) .bar{padding-block:6px}
+ #content:has(.boardZoom){padding:8px 14px 2px}
+ #detailRole{font-size:13px}
+ #content:has(.boardZoom) .detailLine{margin:2px 0}
+ #content:has(.boardZoom) .detailButtons{margin:3px 0}}

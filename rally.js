@@ -125,6 +125,10 @@ $('#voice').onclick=()=>{
  window.speechSynthesis.speak(talk)
 }
 function playUI(){
+ if($('#detailPlay')){
+  $('#detailPlay').textContent=playing?'暫停':'播放'
+  $('#detailPlay').setAttribute('aria-label',playing?'暫停放大動畫':'播放放大動畫')
+ }
  $('#play').innerHTML=icon(playing?'pause':'play');$('#play').setAttribute('aria-label',playing?'暫停':window.YPlayer?.active?'播放連續動畫':'播放分解圖')
 }
 function stop(){window.YPlayer?.pause();clearTimeout(t);playing=false;playUI();speechStop()}
@@ -490,7 +494,7 @@ const completeCount=()=>allKeys.filter(k=>trained(k)===3).length
 let sets=progress('smash'),lastLesson=read('recentLesson','smash')
 if(!allKeys.includes(lastLesson))lastLesson='smash'
 function setLesson(k){
- if(k!==current.id){bones=false;guides=true;hasStarted=false;step=2;press('#bone',false);press('#guide',true)}
+ if(k!==current.id){bones=!!classes[k].board;guides=true;hasStarted=false;step=bones?0:2;press('#bone',bones);press('#guide',true)}
  current=classes[k];frames=current.frames;sets=progress(k)
  lastLesson=k;save('recentLesson',k)
  if(current.z<6&&zone!==current.z)choose(current.z)
@@ -551,7 +555,7 @@ function back(){
  if(history.state?.from===prev)history.back()
  else{history.replaceState(null,'','#'+prev);render()}
 }
-const cardLesson=k=>row(classes[k].title,groupNames[classes[k].z]+' · '+(classes[k].board?'站位':'動作')+'示範 · 跟練 '+trained(k)+'/3','course-'+k)
+const cardLesson=k=>row(classes[k].title,groupNames[classes[k].z]+' · '+(classes[k].board?'四人跑位':'動作')+'動畫 · 跟練 '+trained(k)+'/3','course-'+k)
 function catalog(filter='所有課程'){
  const labels=['所有課程','新課程','擊球與步法','雙打站位','已開始','已完成']
  show('全部 36 課','<div class="countRow"><b>'+completeCount()+' / 36 課已完成</b><span>每課 4 步 · 3 組跟練</span></div><div class="track"><div style="height:100%;background:var(--gradient);width:'+completeCount()/allKeys.length*100+'%"></div></div><div class="chips">'+labels.map(n=>'<button data-filter="'+n+'" aria-pressed="'+(filter===n)+'">'+n+'</button>').join('')+'</div><div id="courseList"></div>')
@@ -606,7 +610,7 @@ function mapSVG(f){
  s+='<path d="M302 234h20" stroke="#f39b1a" stroke-width="3"/><path d="M302 267h20" stroke="#329fd7" stroke-width="3" stroke-dasharray="4 2"/>'+textAt(355,238,'球路')+textAt(355,271,'移動')
  const c=f.coords,pr=frames[Math.max(0,step-1)].coords
  if(bones){
-  for(let i=0;i<4;i+=2){
+  for(let i=0;i<8;i+=2){
    const a=x(pr[i]),b=y(pr[i+1]),u=x(c[i]),v=y(c[i+1])
    if(Math.hypot(a-u,b-v)>5)s+='<circle cx="'+a+'" cy="'+b+'" r="8" fill="#a7faff66" stroke="#85faff"/><path d="M'+a+' '+b+' L'+u+' '+v+'" fill="none" stroke="#85faff" stroke-width="3.5" stroke-dasharray="4 2"/>'
   }
@@ -644,7 +648,11 @@ function trajectory(k){
 }
 function flight(){
  if(current.board){
-  show('怎麼看站位圖','<div class="card"><b>從我方底線往前看</b><p>下方紫色是你，藍色是搭檔。上方紅色的甲、乙是對手。圖中的球員圓點代表站位，不代表身體大小。</p></div><div class="card"><b>黃色球路、淺藍移動線</b><p>「提示」顯示此步的球路，「走位」比較我方與上一步的位置。第一步是起始站位。</p></div><p>這是一種可能的回合。實際站位會隨回球高度、方向和搭檔移動調整。</p>')
+  if(window.YPlayer?.active){
+   show('怎麼看四人跑位','<div class="card"><b>下方是我方</b><p>紫色「我」、藍色「搭」是你的搭檔組合。紅色的甲、乙在球網另一側。左右以畫面為準。</p></div><div class="card"><b>先看球，再看補位</b><p>金圈標出出拍者，黃色實線是這一拍的球路。右側小圖從左到右顯示出拍、過網和接球的相對高度。</p></div><div class="card"><b>追蹤四個人的移動</b><p>「走位」顯示我方的淺藍線和對手的橘線。點線從剛才的位置延伸過來，虛線箭頭指向下一步。「提示」可切換球路和分工。</p></div><p>按「＋」放大任一半場。拖動時間軸或按「前一拍」「下一拍」看交接。教學節奏與球高是示意，每堂演出一種處理方式。</p>')
+   return
+  }
+  show('怎麼看站位圖','<div class="card"><b>從我方底線往前看</b><p>下方紫色是你，藍色是搭檔。上方紅色的甲、乙是對手。圖中的球員圓點代表站位，不代表身體大小。</p></div><div class="card"><b>黃色球路、淺藍移動線</b><p>「提示」顯示此步的球路，「走位」比較四人與上一步的位置。第一步是起始站位。</p></div><p>這是一種可能的回合。實際站位會隨回球高度、方向和搭檔移動調整。</p>')
   return
  }
  if(current.arc==='grip'||current.arc==='feet'){

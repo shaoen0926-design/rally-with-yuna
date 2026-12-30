@@ -545,10 +545,10 @@ function movie(){
 }
 on('me',profile);on('toPractice',practiceHub);on('partner',partner)
 on('startDaily',()=>plan());on('quiz',quizHub);on('footwork',footSetup);on('review',()=>matchReview())
-on('tactics',()=>view('雙打戰術',lead('先看站位，再做判斷','比較一球兩種結果，或挑一組戰術題。')+button('戰術測驗 · 30 題','quiz',true)+button('同一球，兩種結果','lab')+button('雙打攻防輪轉','sim')+button('搭檔默契卡','pair')+button('全部站位課程','catalog'),{quiz:quizHub,lab:()=>heightLab(),sim:()=>strategy(0,()=>$('#tactics').click()),pair:partner,catalog:()=>catalog('雙打站位')}))
+on('tactics',()=>view('雙打戰術',lead('先看站位，再做判斷','比較一球兩種結果，或挑一組戰術題。')+button('戰術測驗 · 30 題','quiz',true)+button('同一球，兩種結果','lab')+button('雙打攻防輪轉','sim')+button('搭檔默契卡','pair')+button('四人跑位動畫 · 17 堂','catalog'),{quiz:quizHub,lab:()=>heightLab(),sim:()=>strategy(0,()=>$('#tactics').click()),pair:partner,catalog:()=>catalog('雙打站位')}))
 function openRoute(){
- const fn={coach:()=>plan(),quiz:quizHub,footwork:footSetup,weeks:weekView,review:()=>matchReview(),log:()=>journal(),movie,practice:practiceHub,partner,lab:()=>heightLab(),advanced:()=>catalog('新課程')}[location.hash.slice(1)]
- if(typeof fn==='function'&&Object.hasOwn({coach:1,quiz:1,footwork:1,weeks:1,review:1,log:1,movie:1,practice:1,partner:1,lab:1,advanced:1},location.hash.slice(1)))fn()
+ const fn={coach:()=>plan(),quiz:quizHub,footwork:footSetup,weeks:weekView,review:()=>matchReview(),log:()=>journal(),movie,practice:practiceHub,partner,lab:()=>heightLab(),advanced:()=>catalog('新課程'),doubles:()=>catalog('雙打站位')}[location.hash.slice(1)]
+ if(typeof fn==='function'&&Object.hasOwn({coach:1,quiz:1,footwork:1,weeks:1,review:1,log:1,movie:1,practice:1,partner:1,lab:1,advanced:1,doubles:1},location.hash.slice(1)))fn()
 }
 window.addEventListener('hashchange',openRoute)
 coachRefresh();runTimer();openRoute()
