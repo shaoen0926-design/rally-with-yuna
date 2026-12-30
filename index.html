@@ -17,6 +17,7 @@ document.documentElement.dataset.theme=read('theme',matchMedia('(prefers-color-s
 </script>
 <link rel="stylesheet" href="rally.css">
 <link rel="stylesheet" href="coach.css">
+<link rel="stylesheet" href="motion.css">
 </head>
 <body>
 <main data-page="home">
@@ -103,13 +104,20 @@ document.documentElement.dataset.theme=read('theme',matchMedia('(prefers-color-s
 <p lang="en">Forehand Smash</p>
 </div>
 <div id="figure"></div>
+<canvas id="motionCanvas" width="1000" height="1000" role="img" hidden></canvas>
+<div id="motionFocus" hidden></div>
 <div class="side">
 <button class="pill" id="bone" aria-pressed="false"></button>
 <button class="pill" id="flight" aria-label="查看示意圖">球路</button><button class="pill" id="guide" aria-pressed="true"></button>
 </div>
 <button id="pos" aria-label="放大分步細節"></button>
 </section>
-<section id="desk" aria-label="分步教學播放器">
+<section id="desk" aria-label="動作教學播放器">
+<div id="motionBar" hidden>
+ <div class="motionModes" role="group" aria-label="示範模式"><button id="animated" aria-pressed="true">連續</button><button id="stills" aria-pressed="false">分步</button></div>
+ <div id="timeTrack"><input id="motionSeek" type="range" min="0" max="1000" step="1" value="600" aria-label="拖曳查看連續動作"><i></i></div>
+ <output id="motionTime" aria-live="off"></output>
+</div>
 <div class="steps" aria-label="選擇動作步驟">
 <button><b>1</b>側身架拍</button><button><b>2</b>轉體引拍</button><button><b>3</b>高點擊球</button><button><b>4</b>隨揮回位</button>
 </div>
@@ -128,6 +136,7 @@ document.documentElement.dataset.theme=read('theme',matchMedia('(prefers-color-s
 <nav id="baseNav" aria-label="主要選單"><button id="toHome"></button><button id="toPractice"></button><button id="saved"></button><button id="me"></button></nav></main>
 <dialog id="panel" aria-labelledby="panelTitle"><div class="bar"><button id="sheetBack" aria-label="返回清單" hidden></button><h2 id="panelTitle"></h2><button aria-label="關閉" id="close"></button></div><div id="content"></div></dialog>
 <div id="toast" role="status" hidden></div>
-<script src="courses.js"></script><script src="rally.js"></script><script src="questions.js"></script><script src="coach.js"></script><script>if(location.protocol!=="file:"&&"serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).catch(()=>{})</script>
+<script src="courses.js"></script><script src="rally.js"></script><script src="questions.js"></script><script src="coach.js"></script>
+<script src="kinematics.js"></script><script src="yuna.js"></script><script src="motion.js"></script><script>if(location.protocol!=="file:"&&"serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).catch(()=>{})</script>
 </body>
 </html>

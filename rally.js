@@ -42,7 +42,7 @@ function themeUI(){
  $('meta[name=theme-color]').content=night?'#100d26':'#fcf9ff'
 }
 themeUI()
-$('#theme').onclick=()=>{const next=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=next;themeUI();save('theme',next)}
+$('#theme').onclick=()=>{const next=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=next;themeUI();window.YPlayer?.paint();save('theme',next)}
 function label(txt,anchor,p){
  let [x,y]=anchor,width=txt.length*12.8+18
  let edge=p[0]<x?x-width/2:x+width/2
@@ -125,11 +125,12 @@ $('#voice').onclick=()=>{
  window.speechSynthesis.speak(talk)
 }
 function playUI(){
- $('#play').innerHTML=icon(playing?'pause':'play');$('#play').setAttribute('aria-label',playing?'暫停':'播放分解圖')
+ $('#play').innerHTML=icon(playing?'pause':'play');$('#play').setAttribute('aria-label',playing?'暫停':window.YPlayer?.active?'播放連續動畫':'播放分解圖')
 }
-function stop(){clearTimeout(t);playing=false;playUI();speechStop()}
-function move(i){hasStarted=true;stop();step=(i+4)%4;figure()}
+function stop(){window.YPlayer?.pause();clearTimeout(t);playing=false;playUI();speechStop()}
+function move(i){hasStarted=true;stop();step=(i+4)%4;window.YPlayer?.snap();figure()}
 function tick(){
+ if(window.YPlayer?.active){YPlayer.start();return}
  clearTimeout(t)
  t=setTimeout(()=>{
  if(!playing)return
@@ -141,6 +142,7 @@ let hasStarted=false
 function togglePlay(){
  if(playing){stop();return}
  speechStop()
+ if(window.YPlayer?.active){playing=true;playUI();tick();return}
  if(step===3||(!hasStarted&&step===2)){step=0;figure()}
  hasStarted=true;playing=true;playUI();tick()
 }
@@ -151,7 +153,7 @@ $$('.steps button').forEach((e,i)=>e.onclick=()=>move(i))
 $('#loop').onclick=()=>{repeat=!repeat;press('#loop',repeat);toast(repeat?'已開啟循環播放':'已關閉循環播放')}
 $('#guide').onclick=()=>{guides=!guides;press('#guide',guides);figure()}
 $('#bone').onclick=()=>{speechStop();bones=!bones;press('#bone',bones);figure()}
-$('#demo').onclick=()=>{move(0);togglePlay()}
+$('#demo').onclick=()=>{move(0);window.YPlayer?.rewind();togglePlay()}
 const panel=$('#panel'), content=$('#content')
 function show(title,html){
  if(typeof releaseTools==='function') releaseTools()
@@ -163,7 +165,8 @@ $('#close').onclick=()=>panel.close()
 panel.onclick=e=>{if(e.target===panel&&e.clientY<panel.getBoundingClientRect().top)panel.close()}
 $('#speed').onclick=()=>{
  const was=playing
- show('分解圖播放速度','<p>每次顯示一張動作圖，放慢速度能延長每張圖的停留時間。</p>'+[1,.5,.25].map((v,i)=>'<button class="block '+(v===rate?'chosen':'')+'" data-rate="'+v+'">'+v+'×　'+['一般速度','慢速','逐步觀察'][i]+'</button>').join(''))
+ const continuous=window.YPlayer?.active
+ show(continuous?'動畫播放速度':'分解圖播放速度',(continuous?'<p>1× 是教學節奏。用 0.25× 看動作銜接，或拖曳進度條停在任一刻。</p>':'<p>每次顯示一張動作圖，放慢速度能延長每張圖的停留時間。</p>')+[1,.5,.25].map((v,i)=>'<button class="block '+(v===rate?'chosen':'')+'" data-rate="'+v+'">'+v+'×　'+['一般速度','慢速','逐步觀察'][i]+'</button>').join(''))
  $$('[data-rate]').forEach(b=>b.onclick=()=>{rate=+b.dataset.rate;$('#speed span').textContent=rate+'×';panel.close();if(was){playing=true;playUI();tick()}})
 }
 const mistakes=[
@@ -186,7 +189,7 @@ link('雙打連續進攻步法','Bonny 波力羽球　中文','K5cmaZuib6w')+
 link('Smash Tutorial 力量與時機','Badminton Insight　英文','H7kpZ9inc10')+
 link('雙打後場怎麼選球路？','Badminton Insight　從 01:35 開始','QLYJJ3Jpzsc&t=95s')+
 '<h3>延伸圖解</h3>'+link('正手殺球分步教學','Badminton Insight　英文圖文','https://badminton-insight.com/how-to-smash-in-badminton/'))
-document.addEventListener('keydown',e=>{if(panel.open||$('main').dataset.page!=='smash')return;if(e.key==='ArrowLeft')move(step-1);if(e.key==='ArrowRight')move(step+1);if(e.code==='Space'&&e.target===document.body){e.preventDefault();togglePlay()}})
+document.addEventListener('keydown',e=>{if(e.target.type==='range'||panel.open||$('main').dataset.page!=='smash')return;if(e.key==='ArrowLeft')move(step-1);if(e.key==='ArrowRight')move(step+1);if(e.code==='Space'&&e.target===document.body){e.preventDefault();togglePlay()}})
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
 Object.values(art).forEach(url=>{const preload=new Image();preload.src=url})
 $('#portrait').src=art.other
@@ -507,6 +510,7 @@ function setLesson(k){
  $('#demo').innerHTML=icon('demo')+(current.board?'站位示範':'動作示範')
 }
 function figure(){
+ if(window.YPlayer?.active){YPlayer.refresh();return}
  const f=frames[step]
  $('#stage').classList.toggle('leftPose',!current.board&&f.pose?.startsWith('f')===true)
  if(current.id==='smash'){drawSmash();return}
@@ -532,7 +536,7 @@ function render(){
  if(panel.open)panel.close()
  stop()
  root.dataset.page=page
- if(lesson){setLesson(route);figure()}else delete root.dataset.lesson
+ if(lesson){setLesson(route);window.YPlayer?.configure();figure()}else{delete root.dataset.lesson;window.YPlayer?.configure()}
  $('#back').setAttribute('aria-label',page==='court'?'返回首頁':'返回互動羽球場')
  document.title=(lesson?current.title:page==='court'?'互動羽球場':'羽球練習室')+'｜RALLY with YUNA'
  window.scrollTo(0,0);if(window.coachRefresh)coachRefresh()
@@ -678,7 +682,7 @@ function zoomView(kind){
  on('less',()=>{move(step-1);zoomView(kind)})
  on('more',()=>{move(step+1);zoomView(kind)})
 }
-on('pos',()=>zoomView(0))
+on('pos',()=>window.YPlayer?.active?YPlayer.zoom():zoomView(0))
 
 function choose(z){
  zone=z;save('area',z)
