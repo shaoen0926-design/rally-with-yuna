@@ -1,4 +1,4 @@
-const files=["index.html","rally.css","rally.js","manifest.webmanifest","img/apple-touch-icon.png","img/arena.webp","img/brand-day.webp","img/brand-night.webp","img/court-day.webp","img/court-night.webp","img/drive.webp","img/front.webp","img/guard.webp","img/icon-192.png","img/icon-512.png","img/impact.webp","img/net.webp","img/over.webp","img/ready.webp","img/yuna.webp","img/qr.png"],version=1798615232411
+const files=["index.html","rally.css","coach.css","courses.js","rally.js","questions.js","coach.js","manifest.webmanifest","img/apple-touch-icon.png","img/arena.webp","img/brand-day.webp","img/brand-night.webp","img/court-day.webp","img/court-night.webp","img/drive.webp","img/front.webp","img/guard.webp","img/icon-192.png","img/icon-512.png","img/impact.webp","img/net.webp","img/over.webp","img/qr.png","img/ready.webp","img/round.webp","img/service.webp","img/yuna.webp"],version=1798617533058
 const prefix='rally-v1-'+self.registration.scope+'-', nameOfCache=prefix+version
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(nameOfCache)
