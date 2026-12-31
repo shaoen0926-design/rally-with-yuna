@@ -1,10 +1,13 @@
 /* 36-course training tools */
 main[data-lesson=round] #stage.studio .title h1{font-size:6.1cqw}
 main[data-lesson=round] #stage.studio .title p{font-size:3.6cqw}
+.selection h2 small{margin-inline-start:auto;color:var(--muted);font-weight:570;font-size:3.35cqw}
+#lessons h2{border-top:1px solid var(--line);padding-top:3cqw;margin-top:1cqw}
+#lessons h2 .icon{color:var(--brand);width:5.55cqw;height:5.55cqw}
 #lessons button:nth-child(n+4) .streak{--pos:-160cqw}
-#lessons button:nth-child(n+4)>span{flex-direction:column;gap:0;line-height:1.35}
-#lessons button:nth-child(n+4){height:15cqw}
-#lessons button:nth-child(n+4) em{font-size:3.2cqw}
+#lessons button>span{flex-direction:column;align-items:flex-start;gap:.4cqw;line-height:1.3;min-width:0}
+#lessons button{height:auto;min-height:max(54px,15cqw);padding-block:1.6cqw}
+#lessons button em{font-size:max(12px,3.34cqw);overflow-wrap:anywhere}
 #homePage .heroCopy h1{font-size:6.75cqw}
 #tools,.taskGrid,.pairs,.periods,.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 #tools{margin:0 2.8cqw 3.3cqw;gap:1.55cqw}
@@ -23,6 +26,16 @@ main[data-lesson=round] #stage.studio .title p{font-size:3.6cqw}
 #content h3{line-height:1.48}
 #content .chips{margin:9px 0 14px}
 #content .chips button{min-height:40px}
+#content .categoryGrid,#content .searchGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#content .searchGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+#content :is(.categoryGrid,.searchGrid) button{display:flex;align-items:center;justify-content:center;line-height:1.35;padding:6px 2px}
+#content .taskGrid button{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start}
+#content .result>span{min-width:0;overflow-wrap:anywhere}
+#content .result b,#content .result small{text-align:left;line-height:1.45}
+#content .result svg{align-self:center}
+#panelTitle{line-height:1.35;text-wrap:balance}
+.steps button{text-align:center;line-height:1.32;text-wrap:balance;min-width:0}
+@media(max-width:359px){#content .searchGrid button{font-size:13px}#panelTitle{font-size:16px}}
 #content .wide{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
 #content .wide button{border-radius:13px;padding:7px 2px}
 .taskGrid,.pairs{grid-template-columns:repeat(2,minmax(0,1fr));margin:10px 0 14px}

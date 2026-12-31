@@ -1,7 +1,7 @@
 // Interactive studies reuse the exact match and body timelines in the lesson player.
 function dark78(){return document.documentElement.dataset.theme==='dark'}
 function studio78(){
- view('進階學習',
+ view('多拍組合與進階學習',
  '<div class="hero78"><small>RALLY  /  PLAYBOOK</small><h3>看清下一拍</h3>從發接發前五拍開始。<br>自己選球，觀察搭檔如何補位。'+button('多拍組合 · 每拍自己選','combo')+'</div>'+
  '<div class="taskGrid">'+tile('matrix','guide','球種對應','來球與回法')+tile('clutch','play','局末挑戰','比分與選擇')+tile('feet','time','步法教室','腳印與重心')+tile('compare','bone','動作對照','同步與延遲')+tile('oppo','people','對手分析','找進攻方式')+tile('mate','people','搭檔分析','安排分工')+tile('radar','fav','能力雷達','六項自評')+tile('quiz','guide','戰術測驗','120 題')+'</div>'+
  button('新課程 · 18 堂技巧與 24 堂雙打','catalog'),
@@ -63,7 +63,7 @@ function combo78(group=0,branch=-1,auto=false){
  const decision=contacts[1].ms/program.duration,cut=decision-.004
  const labels=situations[group]
  const linked=classes[id]?id:({takeblock:'return',takepush:'push',takelift:'corners',flickdrop:'receive',flickclear:'transition',netreply:'third',highreply:'opening',shortdrop:'mixdrop'})[id]
- view('多拍組合',chips('series78',groups,group)+
+ view('多拍組合 · 固定示範',chips('series78',groups,group)+
  '<div class="screen78"><canvas id="rally78" width="850" height="850" role="img" aria-label="四人站位與羽球飛行"></canvas><div id="line78"></div></div>'+
  '<h3 class="ask78">'+labels[0]+'</h3>'+chips('branch78',labels.slice(1),branch,true)+
  transport78()+'<div class="goal">'+(selected?notes[group][branch]:'動畫會在第二拍前停下。選一種球路，或用 ＋、− 逐拍看。')+'</div>'+
@@ -169,7 +169,7 @@ function analysis78(mode=0,primary=0,second=0){
  ]
  const p=a[primary],q=b[second],keys=[...new Set([p[2],q[2]])]
  const issue=problems.findIndex(item=>item.title===classes[p[2]].title)
- view('球團分析',chips('mode78',['對手','搭檔'],mode,true)+'<h3>這一場遇到誰？</h3>'+chips('a78',a.map(x=>x[0]),primary)+'<h3>最常看到的狀況</h3>'+chips('b78',b.map(x=>x[0]),second)+
+ view(mode?'搭檔分析':'對手分析',chips('mode78',['對手','搭檔'],mode,true)+'<h3>這一場遇到誰？</h3>'+chips('a78',a.map(x=>x[0]),primary)+'<h3>最常看到的狀況</h3>'+chips('b78',b.map(x=>x[0]),second)+
  '<div class="card"><b>先試三個回合</b><p>'+p[1]+'</p><b>遇到「'+q[0]+'」</b><p>'+q[1]+'</p>記錄能否拿回主動，再決定要不要換打法。</div>'+
  keys.map(cardLesson).join('')+button('依主要特性排課','plan',true)+(mode?button('調整搭檔站位','partner'):''),
  {plan:()=>plan(issue<0?8:issue),partner},studio78)
@@ -199,7 +199,7 @@ function radar78(){
 function clutch78(start=0,state=null){
  const setups=[[18,20,'落後救球'],[20,19,'拿下局點'],[20,20,'平手加分']]
  if(!state){
-  view('局末實戰挑戰',lead('你會怎麼處理局點？','這是決策練習。首選得一分，備選重打，失誤丟分。21 分起領先兩分或先到 30 分結束。')+setups.map(([a,b,t],i)=>button(t+'　'+a+' : '+b,'game'+i,!i)).join(''),Object.fromEntries(setups.map(([a,b],i)=>['game'+i,()=>clutch78(i,{a,b,round:0,list:shuffleList(questions.filter(q=>q.decision)),miss:[]})])),studio78)
+  view('局末挑戰',lead('你會怎麼處理局點？','這是決策練習。首選得一分，備選重打，失誤丟分。21 分起領先兩分或先到 30 分結束。')+setups.map(([a,b,t],i)=>button(t+'　'+a+' : '+b,'game'+i,!i)).join(''),Object.fromEntries(setups.map(([a,b],i)=>['game'+i,()=>clutch78(i,{a,b,round:0,list:shuffleList(questions.filter(q=>q.decision)),miss:[]})])),studio78)
   return
  }
  const {a,b,round,list,miss}=state,win=Math.max(a,b)===30||Math.max(a,b)>=21&&Math.abs(a-b)>=2

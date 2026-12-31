@@ -510,7 +510,7 @@ function setLesson(k){
  press('#fav',favourites.has(k))
  $('.title h1').textContent=current.title
  $('.title p').textContent=current.en
- $('.title .tag').innerHTML=icon('pin')+groupNames[current.z]+'<i></i>'+(current.board?'雙打站位':'右手持拍')
+ $('.title .tag').innerHTML=icon('pin')+lessonArea(current)+'<i></i>'+(current.board?'雙打戰術':'右手持拍')
  $$('.steps button').forEach((b,i)=>b.innerHTML='<b>'+(i+1)+'</b>'+frames[i].name)
  $('#bone').innerHTML=icon(current.board?'people':'bone')+(current.board?'走位':'骨架')
  $('#flight').innerHTML=icon(current.board?'list':'guide')+(current.board?'圖例':current.arc==='grip'?'握法':current.arc==='feet'?'步法':'球路')
@@ -539,7 +539,6 @@ on('fav',()=>{
  save('favouriteLessons',[...favourites]);save('fav',favourites.has('smash'))
  press('#fav',favourites.has(key));toast(favourites.has(key)?'已收藏'+current.title:'已取消收藏')
 })
-function openSkill(z,i){go(groupKeys[z][i])}
 function render(){
  const route=location.hash.slice(1),lesson=allKeys.includes(route),page=lesson?'smash':route==='court'?'court':'home'
  if(panel.open)panel.close()
@@ -560,24 +559,40 @@ function back(){
  if(history.state?.from===prev)history.back()
  else{history.replaceState(null,'','#'+prev);render()}
 }
-const cardLesson=k=>row(classes[k].title,groupNames[classes[k].z]+' · '+(classes[k].board?'四人跑位':'動作')+'動畫 · 跟練 '+trained(k)+'/3','course-'+k)
-function catalog(filter='所有課程'){
- const labels=['所有課程','新課程','擊球與步法','雙打站位','已開始','已完成']
- show('全部 78 課','<div class="countRow"><b>'+completeCount()+' / 78 課已完成</b><span>每課 4 步 · 3 組跟練</span></div><div class="track"><div style="height:100%;background:var(--gradient);width:'+completeCount()/allKeys.length*100+'%"></div></div><div class="chips">'+labels.map(n=>'<button data-filter="'+n+'" aria-pressed="'+(filter===n)+'">'+n+'</button>').join('')+'</div><input id="course78" type="search" class="lineInput" placeholder="搜尋這一組課程" aria-label="搜尋這一組課程"><div id="courseList"></div>')
- const fits=k=>[true,classes[k].new78,!classes[k].board,classes[k].board,trained(k)>0&&trained(k)<3,trained(k)===3][labels.indexOf(filter)]
- $('#courseList').innerHTML=[5,2,3,0,1,4,6].map(z=>{
-  const keys=groupKeys[z].filter(fits)
-  return keys.length?'<h3>'+groupNames[z]+'</h3>'+keys.map(cardLesson).join(''):''
- }).join('')||'<p class="empty">這裡目前沒有課程。完成一組跟練，就能記錄進度。</p>'
- $$('[data-filter]').forEach(e=>e.onclick=()=>catalog(e.dataset.filter))
- $('#course78').oninput=e=>{
-  const q=e.target.value.trim().toLowerCase()
-  $$('#courseList [data-key]').forEach(b=>{const c=classes[b.dataset.key.slice(7)];b.hidden=!(b.textContent+' '+(c.words||'')).toLowerCase().includes(q)})
-  $$('#courseList h3').forEach(h=>{let n=h.nextElementSibling;while(n?.matches('[data-key]')&&n.hidden)n=n.nextElementSibling;h.hidden=!n?.matches('[data-key]')})
- }
- $$('#courseList [data-key]').forEach(e=>e.onclick=()=>go(e.dataset.key.slice(7)))
+const lessonKind=c=>c.board?'雙打戰術':'技巧圖鑑'
+const lessonArea=c=>c.z===6&&!c.board?'發球與接發':groupNames[c.z]
+const lessonFormat=c=>c.board?'球場動畫':'插畫分步'
+const lessonTerms=c=>[c.title,c.en,lessonArea(c),lessonKind(c),lessonFormat(c),c.words||'',c.board?'站位 跑位 分工':'動作 示範 Yuna '+(c.arc==='feet'?'步法':'擊球')]
+const cardLesson=k=>{
+ const c=classes[k]
+ return row(c.title,lessonArea(c)+' · '+lessonFormat(c)+' · 跟練 '+trained(k)+'/3','course-'+k)
 }
-on('catalog',()=>catalog());on('lessonsMenu',()=>catalog())
+function catalog(filter='所有課程',query=''){
+ const filters={
+  所有課程:()=>true,技巧圖鑑:k=>!classes[k].board,雙打戰術:k=>!!classes[k].board,
+  新課程:k=>classes[k].new78,已開始:k=>trained(k)>0&&trained(k)<3,已完成:k=>trained(k)===3
+ }
+ const group=allKeys.filter(filters[filter])
+ const title=(filter==='所有課程'?'全部 ':filter+' · ')+group.length+' 堂'
+ show(title,'<div class="countRow"><b>已完成 '+group.filter(k=>trained(k)===3).length+' / '+group.length+' 堂</b><span>每堂 4 步 · 3 組跟練</span></div><div class="chips categoryGrid">'+Object.keys(filters).map(n=>'<button data-filter="'+n+'" aria-pressed="'+(filter===n)+'">'+n+'</button>').join('')+'</div><input id="course78" type="search" class="lineInput" placeholder="搜尋這一組課程" aria-label="搜尋這一組課程"><div id="courseList"></div>')
+ const input=$('#course78')
+ function list(){
+  const terms=input.value.trim().toLowerCase().split(/\s+/)
+  const groups=new Map()
+  for(const k of group){
+   const c=classes[k],area=lessonArea(c),haystack=lessonTerms(c).join(' ').toLowerCase()
+   if(!terms.every(t=>haystack.includes(t)))continue
+   if(!groups.has(area))groups.set(area,[])
+   groups.get(area).push(k)
+  }
+  const empty=input.value.trim()?'這個分類沒有符合的課程。試試其他關鍵字或選「所有課程」。':'這裡目前沒有課程。完成跟練後，就能在這裡查看進度。'
+  $('#courseList').innerHTML=Array.from(groups,([name,keys])=>'<h3>'+name+'</h3>'+keys.map(cardLesson).join('')).join('')||'<p class="empty">'+empty+'</p>'
+  $$('#courseList [data-key]').forEach(e=>e.onclick=()=>go(e.dataset.key.slice(7)))
+ }
+ input.value=query;input.oninput=list;list()
+ $$('[data-filter]').forEach(e=>e.onclick=()=>catalog(e.dataset.filter,input.value))
+}
+on('catalog',()=>catalog('技巧圖鑑'));on('lessonsMenu',()=>catalog())
 function saved(){
  const items=Array.from(saves).map(byID).filter(Boolean)
  show('我的收藏',[...favourites].filter(k=>classes[k]).map(cardLesson).join('')+items.map(videoRow).join('')+(!items.length&&!favourites.size?'<p>在教學頁按右上角的書籤，或在影音教室收藏影片，之後就能快速回來。</p>':'')+button('瀏覽全部課程','catalog')+button('開啟影音教室','video'))
@@ -705,9 +720,15 @@ on('pos',()=>(current.rig||window.YPlayer?.active)?YPlayer.zoom():zoomView(0))
 function choose(z){
  zone=z;save('area',z)
  $$('#zoneButtons button').forEach((b,i)=>{b.setAttribute('aria-pressed',String(i===z));b.innerHTML=zones[i]+(i===z?icon('check'):'')})
+ const keys=groupKeys[z]
+ const rows=board=>keys.filter(k=>!!classes[k].board===board).map(k=>{
+  const c=classes[k]
+  return '<button data-skill="'+k+'"><i class="streak"></i><span>'+c.title+'<em lang="en">'+c.en+'</em></span>'+icon('nextSmall')+'</button>'
+ }).join('')
+ const tactics=rows(true)
  $('#zoneTitle').textContent=zones[z]+'技巧'
- $('#lessons').innerHTML=skillSets[z].map(([n,en,id],i)=>'<button data-skill="'+groupKeys[z][i]+'"><i class="streak"></i><span>'+n+'<em lang="en">'+en+'</em></span>'+icon('nextSmall')+'</button>').join('')
- $$('#lessons button').forEach((el,i)=>el.onclick=()=>openSkill(z,i))
+ $('#lessons').innerHTML=rows(false)+(tactics?'<h2>'+icon('people')+zones[z]+'戰術<small>球場動畫</small></h2>'+tactics:'')
+ $$('#lessons button').forEach(el=>el.onclick=()=>go(el.dataset.skill))
 }
 $('#zoneButtons').innerHTML=zones.map((v,i)=>'<button data-zone="'+i+'"></button>').join('')
 $$('#zoneButtons button').forEach((el,i)=>el.onclick=()=>choose(i))
@@ -739,31 +760,42 @@ function watch(id,from,skill){
 }
 function row(n,caption,key){return '<button class="result" data-key="'+key+'"><span><b>'+n+'</b><small>'+caption+'</small></span>'+icon('nextSmall')+'</button>'}
 function videoRow(v){return row(v.problem,v.teacher+' · '+v.lang+' · '+v.category,v.id)}
-function library(q='',cat='全部',focus=false,all=true,scroll=0){
- const tags=['全部',...new Set(videos.map(v=>v.category))]
- show(all?'搜尋':'影音教室','<label class="filter">'+icon('search')+'<input id="query" type="search" autocomplete="off" placeholder="'+(all?'搜尋技巧、戰術或影片':'搜尋頻道、技巧或術語')+'"></label><div class="chips" id="cats">'+tags.map((n,i)=>'<button data-cat="'+i+'" aria-pressed="'+(cat===n)+'">'+n+'</button>').join('')+'</div><div id="results"></div>')
+function library(q='',cat='全部',focus=false,all=true,scroll=0,kind='全部'){
+ const tags=all?['全部','技巧圖鑑','雙打戰術','影音教室']:['全部',...new Set(videos.map(v=>v.category))]
+ const active=all?kind:cat
+ show(all?'搜尋技巧、戰術或影片':'影音教室','<label class="filter">'+icon('search')+'<input id="query" type="search" autocomplete="off" aria-label="搜尋" placeholder="'+(all?'輸入課程、球路或教練名稱':'搜尋頻道、技巧或術語')+'"></label><div class="chips '+(all?'searchGrid':'categoryGrid')+'" id="cats">'+tags.map((n,i)=>'<button data-cat="'+i+'" aria-pressed="'+(active===n)+'">'+n+'</button>').join('')+'</div><div id="results"></div>')
  const input=$('#query');input.value=q
  function fill(){
   const terms=input.value.toLowerCase().trim().split(/\s+/)
   const matches=vals=>terms.every(s=>vals.join(' ').toLowerCase().includes(s))
-  const hits=videos.filter(v=>(cat==='全部'||cat===v.category)&&matches([v.term,v.title,v.problem,v.lang,v.teacher,v.category,v.focus,v.task,...v.cuts]))
-  let skills=[]
-  if(all&&cat==='全部'){
-   skillSets.forEach((group,z)=>group.forEach(([title,en,id],i)=>{
-    if((input.value.trim()||z===5)&&matches([title,en,groupNames[z],classes[groupKeys[z][i]].words||'',classes[groupKeys[z][i]].board?'戰術 示範 雙打':'Yuna 分解示範']))skills.push(row(title,groupNames[z]+' · '+en,'s'+z+i))
-   }))
-   if(matches(['雙打攻防輪轉 戰術 站位 分工 搭檔 跑位 攻擊 模擬 Rotation']))skills.push(row('雙打攻防輪轉','戰術模擬 · 2 人','tactics'))
+  const hits=all&&kind!=='全部'&&kind!=='影音教室'?[]:videos.filter(v=>(cat==='全部'||cat===v.category)&&matches([v.term,v.title,v.problem,v.lang,v.teacher,v.category,v.focus,v.task,...v.cuts]))
+  const sections=[]
+  if(all){
+   for(const name of ['技巧圖鑑','雙打戰術']){
+    if(kind!=='全部'&&kind!==name)continue
+    const keys=allKeys.filter(k=>lessonKind(classes[k])===name&&matches(lessonTerms(classes[k])))
+    if(!keys.length)continue
+    const list=kind==='全部'?keys.slice(0,3):keys
+    sections.push('<h3>'+name+' · '+keys.length+' 堂</h3>'+list.map(k=>row(classes[k].title,lessonArea(classes[k])+' · '+classes[k].en,'course-'+k)).join('')+(keys.length>list.length?button('查看全部 '+keys.length+' 堂'+(name==='技巧圖鑑'?'技巧':'戰術'),name):''))
+   }
+   if(input.value.trim()&&(kind==='全部'||kind==='雙打戰術')&&matches(['雙打攻防輪轉 戰術 站位 分工 搭檔 跑位 攻擊 模擬 Rotation']))sections.push('<h3>情境練習</h3>'+row('雙打攻防輪轉','雙打戰術 · 2 人','tactics'))
   }
-  $('#results').innerHTML=(skills.length?'<h3>技巧與戰術</h3>'+skills.join(''):'')+(hits.length?'<h3>教學影片 · '+hits.length+'</h3>'+hits.map(videoRow).join(''):'')+(!skills.length&&!hits.length?'<div class="empty">找不到符合的項目。試試「殺球」或更換分類。</div>':'')
-  $$('#results button').forEach(b=>b.onclick=()=>{
-   const value=input.value,y=panel.scrollTop,from=()=>library(value,cat,false,all,y),k=b.dataset.key
+  if(hits.length)sections.push('<h3>'+(all?'影音教室':cat==='全部'?'教學影片':cat)+' · '+hits.length+' 部</h3>'+hits.map(videoRow).join(''))
+  $('#results').innerHTML=sections.join('')||'<div class="empty">找不到符合的項目。試試「殺球」或更換分類。</div>'
+  $$('#results [data-action]').forEach(b=>b.onclick=()=>$('#cats [data-cat="'+tags.indexOf(b.dataset.action)+'"]').click())
+  $$('#results [data-key]').forEach(b=>b.onclick=()=>{
+   const value=input.value,y=panel.scrollTop,from=()=>library(value,cat,false,all,y,kind),k=b.dataset.key
    if(k==='tactics')return strategy(0,from)
-   if(k.startsWith('s'))return openSkill(+k[1],+k.slice(2),from)
+   if(k.startsWith('course-'))return go(k.slice(7))
    watch(k,from)
   })
  }
  input.oninput=fill
- $$('#cats button').forEach(b=>b.onclick=()=>{cat=tags[+b.dataset.cat];$$('#cats button').forEach(c=>c.setAttribute('aria-pressed',String(c===b)));fill()})
+ $$('#cats button').forEach(b=>b.onclick=()=>{
+  if(all)kind=tags[+b.dataset.cat];else cat=tags[+b.dataset.cat]
+  $$('#cats button').forEach(c=>c.setAttribute('aria-pressed',String(c===b)))
+  fill();panel.scrollTop=0
+ })
  fill();if(focus)input.focus()
  panel.scrollTop=scroll
 }
@@ -787,7 +819,7 @@ hint()
 
 
 function strategy(index=0,from=null){
- show('雙打戰術模擬','<p>下方是我方。選一個情境，觀察你和搭檔如何換位。</p><div class="diagram"><div class="pitch"><div class="net"></div>'+['我','搭檔','對手','對手'].map((s,i)=>'<b class="token token'+i+'">'+s+'</b>').join('')+'</div></div><div class="chips switcher">'+stages.map((s,i)=>'<button data-phase="'+i+'">'+s.label+'</button>').join('')+'</div><div class="card" id="tacticCopy"></div>'+button('看這個情境的影片','watch')+button('開始 10 分鐘輪轉練習','train',true))
+ show('雙打攻防輪轉','<p>下方是我方。選一個情境，觀察你和搭檔如何換位。</p><div class="diagram"><div class="pitch"><div class="net"></div>'+['我','搭檔','對手','對手'].map((s,i)=>'<b class="token token'+i+'">'+s+'</b>').join('')+'</div></div><div class="chips switcher">'+stages.map((s,i)=>'<button data-phase="'+i+'">'+s.label+'</button>').join('')+'</div><div class="card" id="tacticCopy"></div>'+button('看這個情境的影片','watch')+button('開始 10 分鐘輪轉練習','train',true))
  parentPage(from)
  function setStage(i){
    index=i

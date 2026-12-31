@@ -44,7 +44,7 @@ document.documentElement.dataset.theme=read('theme',matchMedia('(prefers-color-s
  </div>
  <div class="access">
   <button id="atlas"><span></span>技巧圖鑑</button>
-  <button id="tactics"><span></span>戰術模擬</button>
+  <button id="tactics"><span></span>雙打戰術</button>
   <button id="library"><span></span>影音教室</button>
   <button id="timer"><span></span>訓練計時</button>
  </div>
@@ -55,18 +55,18 @@ document.documentElement.dataset.theme=read('theme',matchMedia('(prefers-color-s
    <span class="hand"><i data-icon="racquet"></i>右手持拍</span>
    <strong>球團隨機輪搭</strong>
    <span id="partnerHint">30 秒找到搭檔站位</span>
-   <span class="configure">設定搭檔<i data-icon="nextSmall"></i></span>
+   <span class="configure">搭檔默契卡<i data-icon="nextSmall"></i></span>
  </button>
 </section>
-<section id="courtPage" class="screen" aria-label="互動羽球場">
+<section id="courtPage" class="screen" aria-label="技巧圖鑑 · 互動羽球場">
  <div class="hero">
    <div class="heroCourt"></div>
    <div class="coach"><img alt="右手持拍的 Yuna 教練"></div>
    <div class="heroCopy">
-   <h1>互動羽球場</h1>
-   <p>點選場區，查看技巧</p>
+   <h1>技巧圖鑑</h1>
+   <p>點場區看技巧與戰術</p>
    <button class="hand" id="rightInfo"><i data-icon="racquet"></i>右手持拍<i data-icon="info"></i></button>
-<button id="catalog">全部 78 課 <i data-icon="nextSmall"></i></button>
+<button id="catalog">全部 37 堂技巧 <i data-icon="nextSmall"></i></button>
    </div>
  </div>
  <div class="map" aria-label="選擇我方半場上的位置" role="group">
@@ -92,7 +92,7 @@ document.documentElement.dataset.theme=read('theme',matchMedia('(prefers-color-s
   <div id="zoneButtons"></div>
  </div>
  <div class="selection">
-  <h2 aria-live="polite"><i data-icon="pin"></i><span id="zoneTitle"></span></h2>
+  <h2 aria-live="polite"><i data-icon="pin"></i><span id="zoneTitle"></span><small id="zoneKind">插畫分步</small></h2>
   <div id="lessons"></div>
  </div>
 </section>

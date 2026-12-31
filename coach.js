@@ -81,8 +81,8 @@ function practiceHub(){
  if(timer)return clockView()
  lessonBack=null
  view('練習',lead('今天練什麼？',recommend().why)+button('請 Yuna 幫我排課','plan',true)+button('多拍組合與進階學習','studio')+
- '<div class="taskGrid">'+tile('weeks','list','四週計畫','每週兩次 · 自訂主題')+tile('quiz','guide','戰術測驗','120 題 · 錯題回練')+tile('feet','time','六點步法','語音與方向口令')+tile('video','play','影片對照','逐格看自己的動作')+tile('match','people','賽後回顧','找出下一次重點')+tile('log','fav','訓練日誌','紀錄與備份')+'</div>'+
- row('全部 78 課','已完成 '+completeCount()+' 課 · 含 42 堂新課','all')+row('繼續練習 · '+classes[lastLesson].title,'已完成 '+trained(lastLesson)+' / 3 組','recent')+row('雙打攻防輪轉','2 人 · 10 分鐘','daily')+row('訓練計時','自訂時間','timer')+row('搭檔默契卡','慣用手與換邊分工','partner'),
+ '<div class="taskGrid">'+tile('weeks','list','四週練習計畫','每週兩次 · 自訂主題')+tile('quiz','guide','戰術測驗','120 題 · 錯題回練')+tile('feet','time','六點步法','語音與方向口令')+tile('video','play','我的影片對照','逐格看自己的動作')+tile('match','people','賽後回顧','找出下一次重點')+tile('log','fav','訓練日誌','紀錄與備份')+'</div>'+
+ row('全部 78 堂','已完成 '+completeCount()+' 堂 · 含 42 堂新課','all')+row('繼續練習 · '+classes[lastLesson].title,'已完成 '+trained(lastLesson)+' / 3 組','recent')+row('雙打攻防輪轉','2 人 · 10 分鐘','daily')+row('訓練計時','自訂時間','timer')+row('搭檔默契卡','慣用手與換邊分工','partner'),
  {studio:studio78,plan:()=>plan(),weeks:weekView,quiz:quizHub,feet:footSetup,video:()=>movie(),match:()=>matchReview(),log:()=>journal()})
  const a={all:()=>catalog(),daily:startDaily,recent:()=>{go(lastLesson);practice()},timer:timerOptions,partner}
  $$('#content [data-key]').forEach(e=>e.onclick=a[e.dataset.key])
@@ -285,7 +285,7 @@ function footSetup(){
  if(timer)return clockView()
  let zonePick=0,order=0,pace=3,rest=15,rounds=2,voice=prefs.voice
  const c=(a,b,k)=>chips(a,b,k,true)
- view('六點步法口令',lead('聽方向，回中心','每組 6 個方向。可自訂順序、間隔、休息，或按一下走一步。')+
+ view('六點步法',lead('聽方向，回中心','每組 6 個方向。可自訂順序、間隔、休息，或按一下走一步。')+
  '<h3>練習範圍</h3>'+chips('zonepick',['全場','前場','中場','後場'],0)+
  '<h3>順序</h3>'+c('order',['隨機','依序','自訂'],0)+'<div hidden id="customPath"><div class="pairs">'+arrows.map((a,i)=>'<button data-point="'+i+'">'+a+'</button>').join('')+'</div><div class="between"><div id="pathText">請點選方向</div><button id="popPoint" class="tiny">退回</button></div></div>'+
  '<h3>每次移動間隔</h3>'+c('pace',['2 秒','3 秒','5 秒'],1)+'<h3>組間休息</h3>'+c('rest',['不休息','15 秒','30 秒'],1)+'<h3>組數</h3>'+c('rounds',['1 組','2 組','3 組'],1)+
@@ -311,7 +311,7 @@ function footSetup(){
 }
 function runSteps(items,manual,voice){
  let n=manual?0:-1,paused=false,remaining=0,until=0,tick,finished=false
- view('六點步法口令','<div class="footDisplay"><div id="rep"></div><svg viewBox="0 0 100 100" class="footArrow"><path id="needle" fill="#aaffef" d="M42 92V38H18L50 4L82 38H58V92Z"/></svg><strong id="direction" aria-live="polite"></strong><div id="sec"></div><div class="track"><div id="paceBar"></div></div></div>'+
+ view('六點步法','<div class="footDisplay"><div id="rep"></div><svg viewBox="0 0 100 100" class="footArrow"><path id="needle" fill="#aaffef" d="M42 92V38H18L50 4L82 38H58V92Z"/></svg><strong id="direction" aria-live="polite"></strong><div id="sec"></div><div class="track"><div id="paceBar"></div></div></div>'+
  '<div class="mini" id="nextPoint"></div>'+button(manual?'下一步':'暫停','pause',true)+button(voice?'關閉語音':'開啟語音','voice')+button('停止並重新設定','reset'),{
  pause:()=>{if(manual){n++;return draw()}
    if(paused)until=Date.now()+remaining;else remaining=Math.max(0,until-Date.now())
@@ -555,7 +555,7 @@ function movie(){
 }
 on('me',profile);on('toPractice',practiceHub);on('partner',partner)
 on('startDaily',()=>plan());on('quiz',quizHub);on('footwork',footSetup);on('review',()=>matchReview())
-on('tactics',()=>view('雙打戰術',lead('先看站位，再做判斷','比較一球兩種結果，或挑一組戰術題。')+button('多拍組合 · 每拍自己選','combo',true)+button('18 條固定示範','classic')+button('局末實戰挑戰','clutch')+button('戰術測驗 · 120 題','quiz')+button('同一球，兩種結果','lab')+button('雙打攻防輪轉','sim')+button('搭檔默契卡','pair')+button('四人跑位動畫 · 41 堂','catalog'),{combo:()=>rallyLab(),classic:()=>combo78(),clutch:()=>clutch78(),quiz:quizHub,lab:()=>heightLab(),sim:()=>strategy(0,()=>$('#tactics').click()),pair:partner,catalog:()=>catalog('雙打站位')}))
+on('tactics',()=>view('雙打戰術',lead('先看站位，再做判斷','選擇多拍組合自行推演，或從 41 堂球場動畫看四人跑位。')+button('多拍組合 · 每拍自己選','combo',true)+button('多拍組合 · 18 條固定示範','classic')+button('局末挑戰','clutch')+button('戰術測驗 · 120 題','quiz')+button('同一球，兩種結果','lab')+button('雙打攻防輪轉','sim')+button('搭檔默契卡','pair')+button('雙打戰術 · 41 堂球場動畫','catalog'),{combo:()=>rallyLab(),classic:()=>combo78(),clutch:()=>clutch78(),quiz:quizHub,lab:()=>heightLab(),sim:()=>strategy(0,()=>$('#tactics').click()),pair:partner,catalog:()=>catalog('雙打戰術')}))
 function openRoute(){
  const routes={
   install:()=>{if(!isAppWindow())installInfo()},
@@ -563,7 +563,7 @@ function openRoute(){
   classic:()=>combo78(),matrix:()=>matrix78(),radar:radar78,steps:()=>feet78(),challenge:()=>clutch78(),
   compare:()=>compare78(),analysis:()=>analysis78(),coach:()=>plan(),quiz:quizHub,footwork:footSetup,
   weeks:weekView,review:()=>matchReview(),log:()=>journal(),movie,practice:practiceHub,partner,
-  lab:()=>heightLab(),advanced:()=>catalog('新課程'),doubles:()=>catalog('雙打站位')
+  lab:()=>heightLab(),advanced:()=>catalog('新課程'),skills:()=>catalog('技巧圖鑑'),doubles:()=>catalog('雙打戰術')
  }
  const hash=location.hash.slice(1)
  if(Object.hasOwn(routes,hash))routes[hash]()

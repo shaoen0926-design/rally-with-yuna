@@ -18,7 +18,7 @@
 #motionSeek::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--brand);border:2px solid var(--paper)}
 #motionTime{min-width:9cqw;text-align:right;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums;font-size:3.45cqw}
 #motionBar.isStill :is(#timeTrack,#motionTime){display:none}
-#motionBar.isStill:after{content:"四步插畫";color:var(--muted);font-size:3.45cqw;margin-left:auto}
+#motionBar.isStill:after{content:"插畫示範 · 共 4 步";color:var(--muted);font-size:3.45cqw;margin-left:auto}
 #detailCanvas{width:100%;max-height:42svh;display:block;object-fit:contain;background:radial-gradient(var(--paper),var(--soft));border-radius:18px;margin:12px auto}
 .detailModes button,.detailLine button{flex:1;font-size:15px;min-height:39px;min-width:43px;padding:5px}
 .detailLine{display:flex;align-items:center;gap:12px;margin:6px 0}

@@ -1,7 +1,57 @@
-// Procedural, shaded vector character. All features follow the rig; no bitmap tweening.
+// Yuna’s illustrated layers follow the same right-handed rig as the shot and racket.
 const YunaArt=(()=>{
  const {catalog,pose,shuttle,dir,add,sub,unit,len,clamp,rad,cos,sin}=YMotion
  const cache=new Map(), angle=(a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0])/rad
+ // Rigid costume and portrait layers come from the original lesson artwork.
+ // Keep each source at its native aspect ratio and rotate it about its joint.
+ let ready=false
+ const layers={},pending=new Map()
+ // name, sheet, crop bounds, joint origin, cm per pixel, outline
+ const pieces=[
+  ['openHand','other',479,30,601,176,512,145,.132,'M508 165 L481 148 V30 H601 V163Z'],
+  ['portrait','swing',821,349,979,503,893,424,.187,'M820 354 H980 V502 H947 Q939 493 925 492 Q900 489 882 472 L857 473 Q827 461 823 427Z'],
+  ['tail','swing',628,329,896,558,855,389,.181,'M628 329 H907 L875 382 Q828 417 852 467 L831 509 L779 558 H628Z'],
+  ['skirt','other',171,560,538,792,353,624,.163,'M279 571 Q348 625 423 570 L542 725 L493 751 Q452 768 405 773 Q339 786 265 758 L187 727Z'],
+  ['polo','front',270,125,410,300,335,337,.264,'M282 154 L301 145 L309 132 Q329 153 339 186 Q348 155 351 132 L362 146 L385 154 Q371 183 395 220 L381 280 Q340 296 289 284 L286 249 L278 229 L280 211 Q293 180 282 154Z'],
+  ['shoe','other',455,1119,622,1229,508,1165,.151,'M457 1119 L471 1140 Q507 1146 539 1129 L608 1159 L621 1228 H455Z']
+ ]
+ const loaded=new Map()
+ function prepare(){
+  if(loaded.size)return
+  for(const [,key] of pieces){
+   if(loaded.has(key))continue
+   const image=new Image()
+   loaded.set(key,new Promise(resolve=>{
+    image.onload=()=>{
+     for(const [name,src,x,y,x1,y1,ax,ay,unit,mask] of pieces){
+      if(src!==key)continue
+      const tile=document.createElement('canvas')
+      tile.width=x1-x;tile.height=y1-y
+      const ctx=tile.getContext('2d')
+      ctx.translate(-x,-y);ctx.clip(new Path2D(mask));ctx.drawImage(image,0,0)
+      layers[name]={tile,x:x-ax,y:y-ay,unit}
+     }
+     resolve()
+    }
+    image.onerror=resolve
+    image.src=art[key]
+   }))
+  }
+  Promise.all(loaded.values()).then(()=>{
+   ready=pieces.every(([key])=>layers[key])
+   if(!ready){
+    // Never show an incomplete player when a sheet could not be loaded.
+    for(const canvas of pending.keys()){
+     const ctx=canvas.getContext('2d')
+     ctx.save();ctx.clearRect(0,0,canvas.width,canvas.height)
+     ctx.fillStyle='#ae74db';ctx.font='bold '+canvas.width*.04+'px sans-serif';ctx.textAlign='center'
+     ctx.fillText('插畫未載入，請連網後重試',canvas.width/2,canvas.height/2);ctx.restore()
+    }
+    setTimeout(()=>loaded.clear(),3000)
+   }else for(const render of pending.values())render()
+   pending.clear()
+  })
+ }
  function camera(id){
   if(cache.has(id))return cache.get(id)
   let min=0,max=0,top=180
@@ -12,11 +62,16 @@ const YunaArt=(()=>{
    }
    top=Math.max(top,p.tip[1]+5,p.strings[1]+12,p.butt[1]+5,p.handL[1]+12,p.head[1]+17)
   }
-  let scale=Math.min(380/(max-min),292/top)
+  const scale=Math.min(380/(max-min),305/top)
   const view={ox:200-(min+max)*scale/2,oy:365,scale,top,min,max}
   cache.set(id,view);return view
  }
  function draw(canvas,id,time,{bones=false,guides=true,dark=false,zoom='',plain=false,late=false}={}){
+  if(!ready){
+   pending.set(canvas,()=>draw(canvas,id,time,{bones,guides,dark,zoom,plain,late}))
+   prepare()
+   return
+  }
   const p=pose(id,late?Math.max(0,time-.14):time),{s,t,hip,chest,head,neck,shoulderR,shoulderL,elbow,wrist,handle,handL,wristL,elbowL,ankleR,ankleL,kneeL,kneeR,hipL,hipR,roll,r,look,yaw,lean,grip}=p
   const c=canvas.getContext('2d'),W=canvas.width,H=canvas.height
   let {ox,oy,scale}=camera(id)
@@ -26,8 +81,8 @@ const YunaArt=(()=>{
    ox=200-scale*v[0];oy=200+scale*v[1]
   }
   const ink=dark?'#f5ceff':'#60239f',rim=dark?'#eddcff':'#422454',gold=dark?'#ffcb63':'#f5660d'
-  const outline='#884e53',skin=['#bb7365','#edac92','#ffdab9','#ffe0c4','#edab90']
-  const purple=['#643690','#9f61e6','#d3a3ff','#bf8aef'],cloth=['#9386b3','#e5ddf8','#ffffff','#fafaff','#c5b7dc']
+  const outline='#9a5f51',skin=['#b77c68','#e5ae96','#f8ccb6','#f6c7b2','#d79e8b']
+  const purple=['#81579f','#b88bcd','#dcc6ef','#a972bd'],cloth=['#9386b3','#e5ddf8','#ffffff','#fafaff','#c5b7dc']
   c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,H)
   c.save();c.scale(W/400,H/400)
   c.lineJoin='round';c.lineCap='round'
@@ -53,105 +108,66 @@ const YunaArt=(()=>{
   function limb(a,b,w,v,muscle,far=false){
    const d=Math.hypot(...sub(b,a).slice(0,2))
    local(a,angle(a,b),()=>{
-    const hue=far?['#ae635b','#dd947f','#f7c3a2','#f2b291']:skin
+    const hue=far?['#ad7568','#de9d8b','#f3bfa8','#dfa894']:skin
     const top=w+muscle,base=v*.94
-    shape('M0 '+w+' C'+[d*.35,top,d*.59,base,d,v]+' A'+[v,v,0,0,0,d,-v]+' C'+[d*.67,-v,d*.42,-top,0,-w]+' A'+[w,w,0,0,0,0,w]+'Z',shade(-w,w,hue,true),outline,.38)
-    shape('M0 '+(w*.54)+' Q'+[d*.25,w*.62,d*.68,v*.55],null,'#fff8df77',.74)
+    shape('M0 '+w+' C'+[d*.35,top,d*.59,base,d,v]+' A'+[v,v,0,0,0,d,-v]+' C'+[d*.67,-v,d*.42,-top,0,-w]+' A'+[w,w,0,0,0,0,w]+'Z',shade(-w,w,hue,true), '#a56a592d',.22)
+    shape('M0 '+(w*.54)+' Q'+[d*.25,w*.62,d*.68,v*.55],null,'#fff8df38',.74)
    })
   }
-  function shoe(foot,near){
-   const lift=foot[1]-7,angle=-Math.min(23,lift*2.1)
-   local(foot,angle,()=>{
-    shape('M-5 2 Q-3 3 1 1 L5 2 Q9 -1 15 -2 Q19 -3 17 -6 Q12 -7 -4 -6 Q-7 -4 -5 2',shade(-5,16,cloth),rim,.53)
-    shape('M-5 -4 Q2 -5 17 -4 L17 -6 Q11 -8 -5 -7Z','#b69bd7','#604387',.4)
-    shape('M-5 1 L1 -2 L6 -1 L3 -4 L-5 -3Z','#9259d2')
-    shape('M-3 0 L1 -3 L5 -2 M8 -1 L5 0 M10 -1 L7 0 M12 -2 L9 -1',null,'#fff',.72)
-    shape('M10 -5 L16 -5',null,'#fff',.7)
-   })
+  function garment(name){
+   const layer=layers[name]
+   if(!layer)return
+   const {tile,x,y,unit}=layer
+   c.save()
+   c.scale(unit,-unit)
+   c.drawImage(tile,x,y)
+   c.restore()
+  }
+  function shoe(foot){
+   const lift=foot[1]-7
+   local(foot,-Math.min(23,lift*2.1),()=>garment('shoe'))
   }
   function leg(h,k,a,near){
-   limb(h,k,9.4,5.45,1.9,!near);limb(k,a,5.6,3.27,3.4,!near)
-   ring(k,5.32,near?'#f5bfa0':'#e6a388')
+   limb(h,k,6.1,5.45,5.6,!near);limb(k,a,5.6,3.27,3.9,!near)
    local(a,angle(a,k)-90,()=>{
-    shape('M-3.9 -1 L-4.3 13 Q0 12 4.3 13 L3.6 -1Z',shade(-4,4,cloth),'#a294ba')
-    shape('M-4 11 Q0 10 4 11 M-4 9 Q0 8 4 9',null,'#ae70e3',.84)
+    shape('M-3.9 -1 L-4.3 13 Q0 12 4.3 13 L3.6 -1Z',shade(-4,4,cloth),'#a294ba',.21)
+    shape('M-4 11 Q0 10 4 11 M-4 9 Q0 8 4 9',null,'#b897cd',.73)
    })
-   shoe(a,near)
+   shoe(a)
   }
+  const tilt=look*.72-lean*.12-5
   function hair(){
-   const prev=pose(id,Math.max(0,t-.06)),swing=clamp((hip[0]-prev.hip[0])*1.3+(hip[1]-prev.hip[1])*1.4,-18,21)
-   local(head,-look*.18,()=>{
-    local([-7,8],-swing-lean*.57,()=>{
-     shape('M1 1 C-13 14 -27 3 -21 -18 Q-17 -29 -27 -36 Q-17 -34 -15 -24 Q-12 -35 -20 -42 C-2 -34 -18 -13 -8 -5 Q-3 -1 0 -3Z',shade(-23,0,['#24162e','#58354f','#2c1b36','#734756']),rim,.45)
-     shape('M-5 2 Q-24 12 -24 -9 T-29 -31 M-6 -1 Q-16 -2 -13 -16 T-11 -35',null,'#4e3049',.77)
-     shape('M-6 3 Q-16 8 -19 -6 M-17 -12 Q-12 -25 -20 -32 M-9 0 Q-17 -5 -15 -16',null,'#9e6775',.7)
-     oval(-2,.5,2,4,'#b981f9','#552661',.36,-31)
-    })
-   })
+   const prev=pose(id,Math.max(0,t-.06))
+   const swing=clamp((hip[0]-prev.hip[0])*1.1+(hip[1]-prev.hip[1])*1.4,-17,22)
+   local(head,tilt,()=>local([-7.1,6.55],14-tilt-swing-lean*.52,()=>garment('tail')))
   }
   function face(){
-   local(head,look*.86-lean*.17,()=>{
-    oval(-.7,1,10.7,12.3,shade(-11,9,['#261832','#583645','#321e32']),rim,.48)
-    shape('M-7 3 C-5 10 6 11 9 5 Q10 3 9 1 L10.6 -2 L9 -2.8 C9 -6 8 -10 5 -11 Q-3 -10 -6 -5Z',shade(-6,10,skin),outline,.4)
-    oval(-4.8,-2,1.9,2.85,'#f0a387','#a76059',.4,17)
-    oval(-4.85,-4.5,.85,.85,'#fff9dc','#bd8292',.26)
-    oval(1.7,-3.2,2.7,1.35,'#f88a7a66')
-    shape('M-.2 2.75 Q2 4.35 4.8 3.2 M7 3.3 Q8 3.8 9 3.2',null,'#5b3042',.6)
-    for(const x of yaw>125?[4.7]:[3,8.3])local([x,.27],0,()=>{
-     if(x>5)c.scale(.51,.94)
-     shape('M-2.05 0 Q-.6 1.8 1.9 .35 Q.7 -1.7 -1.5 -.7Z','#fffbff')
-     oval(.53,-.04,1.02,1.19,'#3c2031')
-     oval(.79,.36,.4,.4,'#fff')
-     shape('M-2.7 .89 Q-2 .22 -1.6 .58 Q.27 1.92 1.94 .43',null,'#27182a',.65)
-    })
-    shape('M6 -1 L6.9 -2.66 L6 -3 M3.3 -5.5 Q5.3 -6.65 7.1 -5.2',null,'#ac4952',.5)
-    shape('M4.45 -6.64 L6.04 -6.58',null,'#fff0d6',.46)
-    shape('M-9 -5 Q-17 9 -4 13 Q7 17 11 6 Q9 6 7 5 Q9 6 7.8 1 Q7 6 3 7 Q-2 6 -3 -3 Q-4 0 -6 0 L-7 -8Z',shade(-9,10,['#241834','#513048','#764756','#372136','#241730']),'#321e36',.52)
-    shape('M-10 -1 Q-9 9 .6 12.2',null,'#b376ee',2.2)
-    shape('M-10 0 Q-8 8 -1 12.6 M-1 7 Q-5 4 -4 1 M1 10 Q7 10 9 7',null,'#f7b1d1aa',.57)
-    shape('M4 8 Q-.5 6 -.2 1 M-4 0 Q-1 -9 -5 -13',null,'#613345',.51)
-   })
+   local(head,tilt,()=>garment('portrait'))
   }
   function torso(){
    local(hip,-lean,()=>{
-    const a=12+Math.abs(cos(yaw))*4,turn=clamp((yaw-92)/42)
-    shape('M-13 -2 Q-9 11 -10 24 L11 25 Q8 10 13 0Z',shade(-12,12,skin),outline)
-    shape('M-4 62 L-5 54 L-11 50 L6 42 L11 51 L4 54 L4 62Z',shade(-4,6,skin),outline)
-    shape('M-5 54 Q2 45 5 54 L'+[a,51]+' Q'+[a-1,46,a+2,40]+' Q'+[a+4,36,a,32]+' Q'+[a-4,25,12,14]+' Q0 11 -12 14 Q-10 24 -'+a+' 41 L-'+a+' 50Z',shade(-a,a+3,['#6c3a96','#9b56d2','#b97ff1','#dab2ff','#b16be5']),'#55376e',.64)
-    shape('M-10 16 Q0 13 11 16 M-11 43 L-8 25 M-10 20 Q-8 19 -3 19',null,'#fff6ff99',.83)
-    c.save();c.globalAlpha*=1-turn
-    shape('M-5 54 L-9 51 L-4 45 L0 48 L4 39 L6 48 L10 46 L8 52 L5 54 L3 47Z',shade(-6,10,cloth),'#704290',.41)
-    shape('M-4 52 L4 43 L5 52 L3 48Z','#d9947e')
-    c.restore()
-    shape('M-9 34 Q-6 30 6 29 M-9 22 L-4 21',null,'#853daf99',.87)
-    c.save();c.globalAlpha*=1-turn
-    shape('M-6 42 L-4 39 L-2 42 M-4 39 L-4 37',null,'#fff',.85)
-    c.restore()
+    const a=11+Math.abs(cos(yaw))*5
+    shape('M-12 1 Q-9 14 -10 23 L10 23 Q8 13 12 1Z',shade(-12,12,skin))
+    shape('M-4.9 64 Q-3.8 57 -6 55 C-8 53 '+[-a,55,-a,50]+' Q-'+[a,42,0,37]+' Q'+[a,42,a,50]+' C'+[a,55,8,53,6,55]+' Q4 57 4.6 64Z',shade(43,64,['#efc3ae','#f0c0a6','#bc7c6c'],true))
+    garment('polo')
+    const turn=clamp((yaw-82)/44)
     if(turn){
      c.save();c.globalAlpha*=turn
-     shape('M-7 54 Q0 52 7 54 L9 51 Q0 47 -9 51Z','#f6edff','#80529f',.55)
-     shape('M-12 47 L-9 45 M12 47 L9 45 M-7 42 L-2 37 L4 42 M-2 37 L-2 33',null,'#f5e7ff',1.1)
+     shape('M-13 47 L-7 54 Q1 50 5 54 L12 47 L11 31 L-12 31Z',shade(33,52,['#be9eda00','#d1b9e8','#ceafe6'],true))
+     shape('M-8 51 Q0 48 8 51 L5 54 Q0 52 -6 54Z','#dac3ed','#a785c0',.22)
      c.restore()
     }
    })
-   local(hip,-lean*.36,()=>{
-    const flare=19+Math.min(6,Math.abs(ankleL[0]-ankleR[0])*.064)
-    shape('M-13 8 Q0 6 13 8 Q14 -4 '+flare+' -17 Q0 -24 -'+flare+' -17 Q-15 -4 -13 8Z',shade(-flare,flare,cloth),'#77668f',.55)
-    for(let i=-3;i<=3;i++){
-     const x=i*3.64,end=i*flare/3.5,y=-20+i*i*.27
-     shape('M'+[x,2]+' L'+[end-2.3,y]+' L'+[end+2.2,y-.22]+'Z',shade(end-2,end+2,['#a699c2','#f9f7ff','#ffffff']))
-    }
-    shape('M-13 7 Q0 5 13 7 L14 2 Q0 -.4 -14 2Z',shade(-13,13,cloth),'#ab92c5',.45)
-    shape('M-'+(flare-1)+' -15 Q0 -22 '+(flare-1)+' -15',null,'#cfa5ef',.86)
-   })
+   local(hip,-lean*.36,()=>garment('skirt'))
   }
   function freeArm(){
-   limb(shoulderL,elbowL,5.7,3.97,1.1,true);limb(elbowL,wristL,4,2.47,1.13,true);ring(elbowL,3.82,'#e6a589')
+   limb(shoulderL,elbowL,5.7,3.97,1.1,true);limb(elbowL,wristL,4,2.47,1.13,true)
+   if(s.family!=='serve')return local(wristL,angle(wristL,handL)-57,()=>garment('openHand'))
    local(wristL,angle(wristL,handL),()=>{
     shape('M-1 2.25 Q5 4 8 2 L8 -2.5 Q4 -3.5 -1 -2Z','#ecb092',outline,.38)
     for(let j=0;j<4;j++){
      const y=2-j*1.26
-     const reach=s.family==='serve'&&t<.58?9:14-Math.abs(j-1)*1.2
+     const reach=t<.58?9:14-Math.abs(j-1)*1.2
      line([[6,y],[reach-2,y*1.21],[reach,y*1.38-.3]],outline,1.48)
      line([[5,y],[reach-2,y*1.21],[reach,y*1.38-.3]],'#f7c4a3',1.12)
     }
@@ -183,7 +199,6 @@ const YunaArt=(()=>{
   function rightArm(){
    limb(shoulderR,elbow,5.85,4,1)
    limb(elbow,wrist,4.08,2.52,1.2)
-   ring(elbow,3.94,'#fac5a3')
    local(wrist,angle(elbow,wrist),()=>{
     shape('M-9 3.83 Q-5 3.55 -2 3.21 L-2 -3.21 L-9 -3.83Z',shade(-4,4,purple,true),'#704090',.43)
     for(let i=0;i<=4;i++)line([[-8.5+i*1.5,-3.2],[-8.5+i*1.5,3.1]],'#f9e1ff66',.46)
@@ -250,7 +265,7 @@ const YunaArt=(()=>{
    oval(a[0]+5,-.45,19+4*lift,2.26,'#35155130')
    if(lift<.1)oval(a[0]+5,0,13,1,'#42204e55')
   }
-  c.globalAlpha=bones?.64:1
+  c.globalAlpha=bones?.78:1
   hair();leg(hipL,kneeL,ankleL,false);leg(hipR,kneeR,ankleR,true);freeArm();torso();face();rightArm()
   c.globalAlpha=1
   bird()
@@ -267,5 +282,5 @@ const YunaArt=(()=>{
   }
   c.restore()
  }
- return {draw,camera}
+ return {draw,camera,cancel:canvas=>pending.delete(canvas)}
 })()

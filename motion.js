@@ -7,7 +7,14 @@ window.YPlayer=(()=>{
  const modes=['持拍手','上半身','步法'],views=['grip','upper','feet']
  function configure(){
   const next=root.dataset.page==='smash'?(boards[current.id]||catalog[current.id]):null
-  if(lesson!==next){lesson=next;position=anchors()[step];fresh=!hasStarted||step===(lesson?.board?0:2)}
+  if(lesson!==next){
+   YunaArt.cancel(canvas)
+   lesson=next
+   // Open each technique on Yuna's illustrated steps. Keep doubles in motion.
+   continuous=!!lesson?.board
+   position=anchors()[step]
+   fresh=!hasStarted||step===(lesson?.board?0:2)
+  }
   const active=!!lesson&&continuous
   const rigStill=!!lesson&&current.rig&&!continuous
   stage.classList.toggle('inMotion',active||rigStill)
@@ -18,6 +25,7 @@ window.YPlayer=(()=>{
   if(!active)$('#motionFocus').hidden=true
   $('#motionBar').hidden=!lesson
   $('#motionBar').classList.toggle('isStill',!active)
+  if(active||rigStill)stage.classList.remove('leftPose')
   press('#animated',active);press('#stills',!active)
   $('#pos').setAttribute('aria-label',active?(lesson.board?'放大戰術動畫，查看全場、我方與對方':'放大連續動作，查看持拍、上半身與步法'):'放大分步細節')
   if(lesson)stage.setAttribute('aria-label',current.title+(active?'連續動畫':'四步示範'))
@@ -177,6 +185,7 @@ window.YPlayer=(()=>{
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing&&lesson)stop()})
  configure()
- if(lesson){if(!continuous&&current.rig)position=anchors()[step];refresh()}
+ // On a fresh deep link window.YPlayer is not assigned until this returns.
+ if(lesson?.board||lesson&&current.rig)refresh()
  return {configure,refresh,paint,pause,start,zoom,snap(){if(lesson){position=anchors()[step];fresh=false}},rewind(){if(lesson&&continuous)seek(0)},get active(){return !!lesson&&continuous},get position(){return position}}
 })()
