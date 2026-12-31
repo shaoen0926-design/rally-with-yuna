@@ -1,6 +1,6 @@
 # RALLY with YUNA ｜ 雙打練習室 · 78 課
 
-[開啟練習室](https://shaoen0926-design.github.io/rally-with-yuna/) · [互動羽球場](https://shaoen0926-design.github.io/rally-with-yuna/#court) · [接殺防守](https://shaoen0926-design.github.io/rally-with-yuna/#defence)
+[開啟練習室](https://shaoen0926-design.github.io/rally-with-yuna/) · [手機安裝](https://shaoen0926-design.github.io/rally-with-yuna/#install) · [互動羽球場](https://shaoen0926-design.github.io/rally-with-yuna/#court) · [接殺防守](https://shaoen0926-design.github.io/rally-with-yuna/#defence)
 
 ## 多拍實戰
 

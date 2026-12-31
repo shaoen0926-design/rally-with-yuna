@@ -887,16 +887,25 @@ function timerOptions(){
 on('timer',timerOptions)
 
 let installPrompt
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e})
+const isAppWindow=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true
+// The browser can announce installation after the #install sheet has opened.
+function setInstallPrompt(prompt){
+ installPrompt=prompt
+ const action=$('#content [data-action="install"]')
+ if(action&&$('#offlineReady'))action.hidden=!prompt
+}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();setInstallPrompt(e)})
+window.addEventListener('appinstalled',()=>setInstallPrompt(null))
 function installInfo(){
  const file=location.protocol==='file:'
- const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone
+ const standalone=isAppWindow()
  const base=new URL('./',location.href).href
  const site='https://shaoen0926-design.github.io/rally-with-yuna/'
  const qr=base===site&&matchMedia('(min-width:650px)').matches?'<div class="scanYuna"><img src="img/qr.png" alt="RALLY with YUNA 手機版網址 QR Code"><div><b>用手機接著練</b><small>打開相機掃描，前往練習室首頁。</small></div></div>':''
  const instructions=standalone?'':'<h3>iPhone 或 iPad</h3><p>用 Safari 開啟，點「分享」→「加入主畫面」。若有「打開為網頁 App」，請開啟後點「加入」。</p><h3>Android</h3><p>用 Chrome 開啟，點右上角「⋮」→「安裝並建立捷徑」→「安裝」。部分版本會顯示「加到主畫面」。</p>'
- show(standalone?'手機練習室':'加入主畫面',qr+'<div class="card"><b>RALLY with YUNA</b><small role="status" id="offlineReady">正在確認離線教材…</small></div>'+(!standalone&&installPrompt?button('安裝 RALLY','install',true):'')+instructions+(!file&&navigator.share?button('分享網頁','share'):'')+'<p>影片與外部文章需要連網。收藏和訓練紀錄僅保存在目前的瀏覽器或網頁 App。</p>')
+ show(standalone?'手機練習室':'加入主畫面',qr+'<div class="card"><b>RALLY with YUNA</b><small role="status" id="offlineReady">正在確認離線教材…</small></div>'+(!standalone?button('安裝 RALLY','install',true):'')+instructions+(!file&&navigator.share?button('分享網頁','share'):'')+'<p>影片與外部文章需要連網。收藏和訓練紀錄僅保存在目前的瀏覽器或網頁 App。</p>')
  const status=$('#offlineReady')
+ setInstallPrompt(installPrompt)
  if(file||!('serviceWorker' in navigator))status.textContent='請用支援離線快取的瀏覽器開啟 HTTPS 網頁版。'
  else{
   const wait=setTimeout(()=>{status.textContent='尚未確認離線教材。請保持連線，稍後再查看。'},12000)
@@ -906,6 +915,12 @@ function installInfo(){
    status.textContent='離線教材已就緒，可以練習 78 課、看站位和計時。'
   }).catch(()=>{status.textContent='請保持連線使用本練習室。'})
  }
- bindActions({install:async()=>{const prompt=installPrompt;installPrompt=null;if(prompt)await prompt.prompt().catch(()=>{});panel.close()},share:()=>navigator.share({title:'RALLY with YUNA',url:location.href}).catch(()=>{})})
+ bindActions({install:async()=>{
+  const prompt=installPrompt
+  if(!prompt)return
+  setInstallPrompt(null)
+  const result=await prompt.prompt().catch(()=>null)
+  if(result?.outcome==='accepted'&&status.isConnected)panel.close()
+ },share:()=>navigator.share({title:'RALLY with YUNA',url:site+'#install'}).catch(()=>{})})
 }
 on('install',installInfo)

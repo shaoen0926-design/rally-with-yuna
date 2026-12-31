@@ -558,6 +558,7 @@ on('startDaily',()=>plan());on('quiz',quizHub);on('footwork',footSetup);on('revi
 on('tactics',()=>view('雙打戰術',lead('先看站位，再做判斷','比較一球兩種結果，或挑一組戰術題。')+button('多拍組合 · 每拍自己選','combo',true)+button('18 條固定示範','classic')+button('局末實戰挑戰','clutch')+button('戰術測驗 · 120 題','quiz')+button('同一球，兩種結果','lab')+button('雙打攻防輪轉','sim')+button('搭檔默契卡','pair')+button('四人跑位動畫 · 41 堂','catalog'),{combo:()=>rallyLab(),classic:()=>combo78(),clutch:()=>clutch78(),quiz:quizHub,lab:()=>heightLab(),sim:()=>strategy(0,()=>$('#tactics').click()),pair:partner,catalog:()=>catalog('雙打站位')}))
 function openRoute(){
  const routes={
+  install:()=>{if(!isAppWindow())installInfo()},
   studio:studio78,combo:()=>rallyLab(),returnlab:()=>rallyLab('return'),defencelab:()=>rallyLab('smash'),
   classic:()=>combo78(),matrix:()=>matrix78(),radar:radar78,steps:()=>feet78(),challenge:()=>clutch78(),
   compare:()=>compare78(),analysis:()=>analysis78(),coach:()=>plan(),quiz:quizHub,footwork:footSetup,
