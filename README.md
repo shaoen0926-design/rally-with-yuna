@@ -4,7 +4,10 @@
 
 ## 多拍實戰
 
-- 從[進階學習](https://shaoen0926-design.github.io/rally-with-yuna/#studio)進入[多拍組合](https://shaoen0926-design.github.io/rally-with-yuna/#combo)。六個起手情境各有三個後續。動畫在第二拍前暫停，點回法看四人如何移位。用正負鍵逐拍看，速度可切到 0.5× 或 0.25×。
+- [我方發球](https://shaoen0926-design.github.io/rally-with-yuna/#combo)和[我方接發](https://shaoen0926-design.github.io/rally-with-yuna/#returnlab)可分別練前五拍。開局後選每拍球路，黃線追蹤羽球，虛線顯示移動，右側曲線標示相對高度。第 5 拍結束會列出我方陣形變化。接著可以繼續打，或點拍次改選下一球。
+- 20 個起手情境含[接殺反攻](https://shaoen0926-design.github.io/rally-with-yuna/#defencelab)、偷後場、推兩腰、擋斜線和網前回放。左右可換邊。30 種出球選項依來球情境出現，包括兩種刻意練習的冒高失誤。以我方發球為例，前五拍共有 5,307 種不同的選球順序，計數包含冒高失誤。
+- 「雙方自選」能安排四人每一拍。選擇「對手穩守」「對手搶攻」或「對手變線」，連續模式會依當下球路自動選擇對方回應。分步模式點下一拍採用建議。對手與補位由情境規則示範，回合不判勝負。
+- 點「整段回放」或拖曳進度條。可選連續、分步、1×、0.5×、0.25×。點「逐拍紀錄與改打」可保留前段重新選球。關閉視窗後結束本回合。原有的 [18 條固定示範](https://shaoen0926-design.github.io/rally-with-yuna/#classic)仍可使用。
 - 「球種對應」按 12 種來球找解法。對手分析和搭檔分析依你勾選的狀況推薦練習。這些是情境式建議。
 - [步法教室](https://shaoen0926-design.github.io/rally-with-yuna/#steps)用腳印、支撐腳和骨盆投影顯示重心轉移。[並排對照](https://shaoen0926-design.github.io/rally-with-yuna/#compare)呈現出手時機差異，另列每一階段常見錯誤。
 - [局末挑戰](https://shaoen0926-design.github.io/rally-with-yuna/#challenge)依選擇演練追分、局點和加分。分數是練習規則。[能力雷達](https://shaoen0926-design.github.io/rally-with-yuna/#radar)以六項自評記錄近期狀況，另列已完成跟練數。自評可隨日誌備份。
@@ -73,6 +76,8 @@
 網頁版快取後可離線瀏覽內建教學、戰術和計時。YouTube、延伸文章與部分裝置語音需要連網。外部影片由原作者管理，可用性可能隨時間改變。
 
 ## 專案檔案
+
+- rally-engine.js 推算逐拍接球者、走位和球路，rally-lab.js 與 rally-lab.css 負責回合控制和手機介面。執行 `node tests/rally-engine.cjs` 驗證所有可達站位、接球距離、過網高度、換邊及前五拍選擇。
 
 - skills78.js、strategy78.js 與 exchanges.js 提供本次課程、四人交換與分支。films78.js 提供影片索引，learning.js 將課程接到排課與題庫，studio.js 提供互動學習工具。
 - 執行 `node tests/academy.cjs` 檢查題目、排課、影片 ID、離線資源及各組合的起始狀態。

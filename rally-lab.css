@@ -1,0 +1,73 @@
+/* The live court stays next to the coverage cues in both palettes. */
+#panel:has(#rallyLab){max-height:97svh;padding-bottom:max(10px,env(safe-area-inset-bottom));overscroll-behavior:contain}
+#panel:has(#rallyLab) .bar{padding:7px 13px;border-color:transparent}
+#content:has(#rallyLab){padding:0 14px 12px}
+#rallyLab{--lab-blue:#1162b8;--lab-red:#b6314b;--lab-accent:var(--brand);font-size:14px;line-height:1.46}
+[data-theme=dark] #rallyLab{--lab-blue:#87c8ff;--lab-red:#ff9dae}
+#rallyLab[data-side=opponent]{--lab-accent:var(--lab-red)}
+#rallyLab button,#rallyLab select{touch-action:manipulation;font-weight:650}
+#rallyLab :is(button,select):focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+#rallyLab button:active:not(:disabled){transform:scale(.975)}
+#rallyLab .labSetup{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,.91fr);gap:6px}
+#rallyLab .labSetup>*{min-width:0;border-radius:12px;border:1px solid var(--line);min-height:40px;padding:5px 7px;font-size:14px;background:var(--paper);color:var(--ink)}
+#rallyLab #mirrorCourt{color:var(--brand);background:var(--soft)}
+#firstFive{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:10px 0}
+#firstFive button{padding:4px 0 5px;border-radius:10px;display:flex;align-items:center;flex-direction:column;justify-content:center;background:var(--soft);font-size:12px;color:var(--muted);min-height:44px}
+#firstFive button small{font-size:11px;font-variant-numeric:tabular-nums}
+#firstFive .played{color:var(--brand)}
+#firstFive .played.away{color:var(--lab-red)}
+#firstFive button[aria-current]{background:var(--gradient);color:white}
+#firstFive button.away[aria-current]{background:linear-gradient(125deg,#d14368,#af2242)}
+#firstFive button:disabled{opacity:.68}
+.labCourt{display:grid;grid-template-columns:minmax(113px,40%) 1fr;align-items:center;border-radius:20px;background:linear-gradient(128deg,var(--soft),var(--paper));border:1px solid var(--line);overflow:hidden}
+#labBoard{width:100%;max-height:min(34svh,307px);object-fit:contain;display:block}
+.labRead{padding:10px 12px 10px 11px;line-height:1.4;min-width:0}
+#labBeat{font-weight:650;color:var(--muted);font-size:12px}
+#labShot{display:block;letter-spacing:.01em;font-size:clamp(17px,5vw,21px);margin:3px 0 6px}
+.labShape{display:inline-block;border-radius:9px;background:var(--under);color:var(--brand);font-size:13px;font-weight:700;padding:4px 9px}
+.labRoles{display:grid;gap:6px;padding:11px 0;margin-bottom:10px;border-bottom:1px solid var(--line)}
+.labRoles>div{font-weight:640;display:flex;gap:8px;align-items:center}
+.labRoles b{width:21px;height:21px;font-size:12px;line-height:21px;border-radius:50%;text-align:center;color:white;background:#8726dc}
+.labRoles>div+div b{background:#0967cf}
+#labInsight{color:var(--muted);font-size:13px;min-height:3em}
+.labControls{display:grid;grid-template-columns:1.4fr 1fr 1.35fr 1fr 1.4fr;align-items:center;gap:6px;margin:9px 0 0}
+.labControls button,.labTools button{min-height:40px;border-radius:12px;background:var(--soft);color:var(--brand);display:grid;place-items:center;padding:0 4px;font-size:14px}
+#turnPlay{background:var(--gradient);color:white}
+#stepMode[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--brand)}
+#rallyLab #turnSeek{margin:0;height:28px;display:block;cursor:pointer}
+.labPrompt{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:36px;margin-bottom:6px}
+#turnTitle{color:var(--lab-accent);font-size:16px}
+#autoPick{color:var(--brand);padding:4px 6px;font-size:13px;min-height:34px}
+#labChoices{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#labChoices button{background:var(--paper);border:1px solid var(--line);min-height:45px;display:flex;justify-content:space-between;align-items:center;gap:3px;padding:7px 10px;text-align:left;border-radius:13px}
+#labChoices button b{font-size:14px}
+#labChoices small{color:var(--muted);font-size:11px;line-height:1.25;font-weight:500;text-align:right}
+#labChoices button[aria-pressed=true],#labChoices .suggested{border-color:var(--lab-accent);color:var(--lab-accent);background:var(--soft)}
+#situation{color:var(--muted);padding:10px 2px;font-size:13px}
+#rallyLab.isRunning #situation{min-height:70px}
+.labTools{display:flex;gap:6px;margin:7px 0}
+.labTools button{flex:1;font-size:13px}
+#fiveReview{padding:12px 15px;margin:12px 0;background:var(--paper);border-radius:15px;border:1px solid var(--line)}
+#fiveReview b,#fiveReview div{color:var(--brand);font-weight:650}
+#rallyLab details{padding:10px 4px;border-bottom:1px solid var(--line);margin-bottom:6px}
+#rallyLab summary{font-weight:650;cursor:pointer}
+#labHistory button{width:100%;display:grid;text-align:left;grid-template-columns:1fr auto;padding:10px;border-top:1px solid var(--line);margin-top:6px;gap:2px}
+#labHistory small{color:var(--muted);grid-column:1}
+#labHistory em{grid-area:1/2/3/3;align-self:center;color:var(--brand);font-style:normal}
+@media(max-width:355px),(max-height:700px){
+ #content:has(#rallyLab){padding-inline:9px}
+ #rallyLab .labSetup>*{font-size:13px;padding-inline:4px}
+ #firstFive button{font-size:11px}
+ .labCourt{grid-template-columns:36% 1fr}
+ #labBoard{max-height:228px}
+ #labChoices button{padding:6px}
+ #labChoices button b{font-size:13px}
+ #labChoices small{font-size:10px}
+ .labRead{padding:7px 9px}
+ .labRoles{gap:3px;margin-bottom:6px;padding:6px 0}
+ #labInsight{font-size:12px}
+ #firstFive{margin-block:6px}
+}
+
+#labArc{width:100%;max-height:41px;margin:4px 0 0}
+@media(max-width:355px),(max-height:700px){#labArc{max-height:32px;margin:1px 0}}

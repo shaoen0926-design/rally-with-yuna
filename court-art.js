@@ -59,7 +59,7 @@ const CourtArt=(()=>{
   c.restore()
   if(guides){
    // Highlight the receiver's service box only during the opening serve.
-   if(shot.label.includes('發')){
+   if(shot.label.includes('發')&&(!state.live||a.kind==='serve')){
     c.fillStyle='#fff3a436'
     const left=b.x<50
     c.fillRect(left?130:200,b.y<50?Y(5.67):Y(64.7),70,29.63*3.075)
@@ -92,7 +92,7 @@ const CourtArt=(()=>{
     }
    }
   }
-  if(guides){
+  if(guides&&!state.idle){
    line([start,end],'#48371477',3.8)
    line([start,end],'#ffe786a8',1.8)
    line([start,here],gold,2.4)
@@ -101,26 +101,32 @@ const CourtArt=(()=>{
    arrow(X(tip.x),Y(tip.y),theta,gold,4.1)
    disc(...end,5.5,'#ffcb2e55',gold,1.35)
   }
-  const active=a.who
+  const active=state.ready?b.who:a.who
   for(let i=0;i<4;i++){
    const [x,y]=project(pos,i)
    if(guides&&i===active)disc(x,y,13.2,'#facc4766',gold,1.55)
    marker(i,x,y,10.3)
   }
   // Cork, skirt and feathers. Do not move the plan-view cork for the height effect.
-  const delta=Math.min(Math.abs(ms-a.ms),Math.abs(ms-b.ms))
-  if(delta<245){
+  const delta=state.delta??Math.min(Math.abs(ms-a.ms),Math.abs(ms-b.ms))
+  if(delta<245&&!state.ready){
    c.save();c.globalAlpha*=1-delta/245
    disc(...here,6+delta*.055,null,'#fff49c',2);c.restore()
   }
-  c.save();c.translate(...here);c.rotate(theta)
-  const grow=1+Math.min(.27,ball.z*.055)
-  c.scale(grow,grow)
-  c.beginPath();c.moveTo(-2.2,-1.75);c.lineTo(-8.5,-3.6);c.lineTo(-8.5,3.6);c.lineTo(-2.2,1.75);c.closePath()
-  finish('#fffef2','#673f12',.72)
-  line([[-3,0],[-8.3,0]],'#d39432',.8)
-  disc(0,0,3.85,'#ffdc35','#693405',.95);disc(.35,-.95,1.32,'#ffffdf')
-  c.restore();c.restore()
+  if(state.ready){
+   // Keep the receiver's letter visible at the decision point.
+   disc(...here,3.6,gold,'#795118',1)
+  }else{
+   c.save();c.translate(...here);c.rotate(theta)
+   const grow=1+Math.min(.27,ball.z*.055)
+   c.scale(grow,grow)
+   c.beginPath();c.moveTo(-2.2,-1.75);c.lineTo(-8.5,-3.6);c.lineTo(-8.5,3.6);c.lineTo(-2.2,1.75);c.closePath()
+   finish('#fffef2','#673f12',.72)
+   line([[-3,0],[-8.3,0]],'#d39432',.8)
+   disc(0,0,3.85,'#ffdc35','#693405',.95);disc(.35,-.95,1.32,'#ffffdf')
+   c.restore()
+  }
+  c.restore()
   if(!detail){
    const shotX=340
    if(guides){

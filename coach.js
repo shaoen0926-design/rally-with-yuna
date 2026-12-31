@@ -555,10 +555,17 @@ function movie(){
 }
 on('me',profile);on('toPractice',practiceHub);on('partner',partner)
 on('startDaily',()=>plan());on('quiz',quizHub);on('footwork',footSetup);on('review',()=>matchReview())
-on('tactics',()=>view('雙打戰術',lead('先看站位，再做判斷','比較一球兩種結果，或挑一組戰術題。')+button('多拍組合 · 來球與應對','combo',true)+button('局末實戰挑戰','clutch')+button('戰術測驗 · 120 題','quiz')+button('同一球，兩種結果','lab')+button('雙打攻防輪轉','sim')+button('搭檔默契卡','pair')+button('四人跑位動畫 · 41 堂','catalog'),{combo:()=>combo78(),clutch:()=>clutch78(),quiz:quizHub,lab:()=>heightLab(),sim:()=>strategy(0,()=>$('#tactics').click()),pair:partner,catalog:()=>catalog('雙打站位')}))
+on('tactics',()=>view('雙打戰術',lead('先看站位，再做判斷','比較一球兩種結果，或挑一組戰術題。')+button('多拍組合 · 每拍自己選','combo',true)+button('18 條固定示範','classic')+button('局末實戰挑戰','clutch')+button('戰術測驗 · 120 題','quiz')+button('同一球，兩種結果','lab')+button('雙打攻防輪轉','sim')+button('搭檔默契卡','pair')+button('四人跑位動畫 · 41 堂','catalog'),{combo:()=>rallyLab(),classic:()=>combo78(),clutch:()=>clutch78(),quiz:quizHub,lab:()=>heightLab(),sim:()=>strategy(0,()=>$('#tactics').click()),pair:partner,catalog:()=>catalog('雙打站位')}))
 function openRoute(){
- const fn={studio:studio78,combo:()=>combo78(),radar:radar78,steps:()=>feet78(),challenge:()=>clutch78(),compare:()=>compare78(),analysis:()=>analysis78(),coach:()=>plan(),quiz:quizHub,footwork:footSetup,weeks:weekView,review:()=>matchReview(),log:()=>journal(),movie,practice:practiceHub,partner,lab:()=>heightLab(),advanced:()=>catalog('新課程'),doubles:()=>catalog('雙打站位')}[location.hash.slice(1)]
- if(typeof fn==='function'&&Object.hasOwn({studio:1,combo:1,radar:1,steps:1,challenge:1,compare:1,analysis:1,coach:1,quiz:1,footwork:1,weeks:1,review:1,log:1,movie:1,practice:1,partner:1,lab:1,advanced:1,doubles:1},location.hash.slice(1)))fn()
+ const routes={
+  studio:studio78,combo:()=>rallyLab(),returnlab:()=>rallyLab('return'),defencelab:()=>rallyLab('smash'),
+  classic:()=>combo78(),matrix:()=>matrix78(),radar:radar78,steps:()=>feet78(),challenge:()=>clutch78(),
+  compare:()=>compare78(),analysis:()=>analysis78(),coach:()=>plan(),quiz:quizHub,footwork:footSetup,
+  weeks:weekView,review:()=>matchReview(),log:()=>journal(),movie,practice:practiceHub,partner,
+  lab:()=>heightLab(),advanced:()=>catalog('新課程'),doubles:()=>catalog('雙打站位')
+ }
+ const hash=location.hash.slice(1)
+ if(Object.hasOwn(routes,hash))routes[hash]()
 }
 window.addEventListener('hashchange',openRoute)
 on('studio',studio78);coachRefresh();runTimer()

@@ -2,10 +2,10 @@
 function dark78(){return document.documentElement.dataset.theme==='dark'}
 function studio78(){
  view('進階學習',
- '<div class="hero78"><small>RALLY  /  PLAYBOOK</small><h3>看清下一拍</h3>先看到來球，再選球路。<br>跟著四人跑位看看空檔在哪裡。'+button('進入多拍組合','combo')+'</div>'+
+ '<div class="hero78"><small>RALLY  /  PLAYBOOK</small><h3>看清下一拍</h3>從發接發前五拍開始。<br>自己選球，觀察搭檔如何補位。'+button('多拍組合 · 每拍自己選','combo')+'</div>'+
  '<div class="taskGrid">'+tile('matrix','guide','球種對應','來球與回法')+tile('clutch','play','局末挑戰','比分與選擇')+tile('feet','time','步法教室','腳印與重心')+tile('compare','bone','動作對照','同步與延遲')+tile('oppo','people','對手分析','找進攻方式')+tile('mate','people','搭檔分析','安排分工')+tile('radar','fav','能力雷達','六項自評')+tile('quiz','guide','戰術測驗','120 題')+'</div>'+
  button('新課程 · 18 堂技巧與 24 堂雙打','catalog'),
- {combo:()=>combo78(),matrix:matrix78,clutch:()=>clutch78(),feet:()=>feet78(),compare:()=>compare78(),oppo:()=>analysis78(),mate:()=>analysis78(1),radar:radar78,quiz:quizHub,catalog:()=>catalog('新課程')})
+ {combo:()=>rallyLab(),matrix:matrix78,clutch:()=>clutch78(),feet:()=>feet78(),compare:()=>compare78(),oppo:()=>analysis78(),mate:()=>analysis78(1),radar:radar78,quiz:quizHub,catalog:()=>catalog('新課程')})
 }
 function transport78(){
  return '<div class="controls78"><button data-action="prev78" aria-label="前一步">−</button><button data-action="play78">播放</button><button data-action="next78" aria-label="下一步">＋</button><button data-action="rate78">1×</button></div><input type="range" id="slider78" min="0" max="1000" step="1" aria-label="控制播放進度">'
@@ -68,7 +68,7 @@ function combo78(group=0,branch=-1,auto=false){
  '<h3 class="ask78">'+labels[0]+'</h3>'+chips('branch78',labels.slice(1),branch,true)+
  transport78()+'<div class="goal">'+(selected?notes[group][branch]:'動畫會在第二拍前停下。選一種球路，或用 ＋、− 逐拍看。')+'</div>'+
  (selected?'<p class="chain78">'+contacts.slice(0,-1).map(c=>Doubles.names[c.who]+'・'+c.label).join(' → ')+'</p>'+button('回到選擇前','reset')+button('對應課程 · '+classes[linked].title,'lesson'):'')+
- button('查其他來球的應對方式','matrix'),{
+ button('每拍自己選','free',true)+button('查其他來球的應對方式','matrix'),{free:()=>rallyLab(['serve','lift','smash','flick','tee','lift'][group]),
   reset:()=>combo78(group),matrix:matrix78,lesson:()=>study(linked,'組合',()=>combo78(group,branch))
  },studio78)
  choices('series78',i=>combo78(i))
@@ -98,7 +98,7 @@ function matrix78(index=0){
  ]
  const [name,tip,keys,group]=table[index]
  view('球種對應',lead('對方打什麼球？','選來球，看接點、回法與下一拍站位。')+chips('ball78',table.map(r=>r[0]),index)+
- '<div class="card"><b>'+name+'</b><p>'+tip+'</p></div>'+keys.split(' ').map(cardLesson).join('')+button('延伸推演 · '+Object.keys(Exchanges.branches)[group],'group',true),{group:()=>combo78(group)},studio78)
+ '<div class="card"><b>'+name+'</b><p>'+tip+'</p></div>'+keys.split(' ').map(cardLesson).join('')+button('自己選下一拍','live',true)+button('看示範 · '+Object.keys(Exchanges.branches)[group],'group'),{live:()=>rallyLab(['tee','wide','flick','lift','punch','push','drive','smash','seam','drop','xblock','net'][index],()=>matrix78(index)),group:()=>combo78(group)},studio78)
  choices('ball78',matrix78);$$('#content [data-key]').forEach(b=>b.onclick=()=>study(b.dataset.key.slice(7),'來球',()=>matrix78(index)))
 }
 function animationSelect78(k,keys=allKeys.filter(id=>!classes[id].board)){
