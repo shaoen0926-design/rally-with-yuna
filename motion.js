@@ -1,6 +1,7 @@
 // The illustrated four-step player and continuous timeline share cues, controls and voice.
 window.YPlayer=(()=>{
  const {catalog,marks,clamp}=YMotion,stage=$('#stage'),canvas=$('#motionCanvas')
+ const motionLink=new URLSearchParams(location.search).get('view')==='motion'?location.hash.slice(1):''
  let lesson=null,continuous=true,position=.6,fresh=true,raf=0,last=null,detail='grip'
  const boards=Object.fromEntries(allKeys.filter(k=>classes[k].board).map(k=>[k,Doubles.create(classes[k])]))
  const anchors=()=>lesson?.marks||marks
@@ -11,21 +12,21 @@ window.YPlayer=(()=>{
    YunaArt.cancel(canvas)
    lesson=next
    // Open each technique on Yuna's illustrated steps. Keep doubles in motion.
-   continuous=!!lesson?.board
+   continuous=!!lesson&&(lesson.board||lesson.id===motionLink)
    position=anchors()[step]
    fresh=!hasStarted||step===(lesson?.board?0:2)
   }
   const active=!!lesson&&continuous
-  const rigStill=!!lesson&&current.rig&&!continuous
-  stage.classList.toggle('inMotion',active||rigStill)
+  if(active&&!lesson.board)YunaArt.ready(lesson.id).catch(()=>{})
+  stage.classList.toggle('inMotion',active)
   $('#motionBar').classList.toggle('isBoard',!!lesson?.board)
   $('#timeTrack i').innerHTML=lesson?.board?lesson.rounds.flatMap(r=>r.shots).map(({a})=>'<b style="left:'+100*a.ms/lesson.duration+'%"></b>').join(''):''
-  $('#figure').hidden=active||rigStill
-  canvas.hidden=!active&&!rigStill
+  $('#figure').hidden=active
+  canvas.hidden=!active
   if(!active)$('#motionFocus').hidden=true
   $('#motionBar').hidden=!lesson
   $('#motionBar').classList.toggle('isStill',!active)
-  if(active||rigStill)stage.classList.remove('leftPose')
+  if(active)stage.classList.remove('leftPose')
   press('#animated',active);press('#stills',!active)
   $('#pos').setAttribute('aria-label',active?(lesson.board?'放大戰術動畫，查看全場、我方與對方':'放大連續動作，查看持拍、上半身與步法'):'放大分步細節')
   if(lesson)stage.setAttribute('aria-label',current.title+(active?'連續動畫':'四步示範'))
@@ -34,13 +35,13 @@ window.YPlayer=(()=>{
  function switchMode(value){
   if(continuous===value)return
   stop();continuous=value;configure()
-  if(continuous||current.rig){position=anchors()[step];fresh=step===(lesson.board?0:2)}
+  if(continuous){position=anchors()[step];fresh=step===(lesson.board?0:2)}
   figure()
  }
  $('#animated').onclick=()=>switchMode(true)
  $('#stills').onclick=()=>switchMode(false)
  function focus(){
-  if(current.rig)return frames[step].name
+  if(current.new78&&!lesson.board)return frames[step].name
   const t=position,f=lesson.family
   if(f==='grip')return t<.26?'手指放鬆':t<.51?'虎口成 V':t<.75?'拇指抵寬面':'回到鬆握'
   if(f==='feet')return t<.26?'墊步落地':t<.51?'右腳上步':t<.72?'膝與腳尖同向':'右腳推回'
@@ -59,7 +60,7 @@ window.YPlayer=(()=>{
   el.setAttribute('aria-valuetext',frames[step].name+'，'+Math.round(position*100)+'%')
  }
  function paint(){
-  if(!lesson||(!continuous&&!current.rig))return
+  if(!lesson||!continuous)return
   const dark=document.documentElement.dataset.theme==='dark',options={bones,guides,dark}
   const state=lesson.board?lesson.sample(position):null
   if(state)CourtArt.draw(canvas,state,options)
@@ -102,7 +103,8 @@ window.YPlayer=(()=>{
   const i=lesson?.board?lesson.phaseAt(position):position<.29?0:position<.53?1:position<.715?2:3
   if(i!==step){step=i;refresh()}else paint()
  }
- function pause(){cancelAnimationFrame(raf);last=null}
+ let playRequest=0
+ function pause(){playRequest++;canvas.removeAttribute('aria-busy');cancelAnimationFrame(raf);last=null}
  function advance(now){
   if(!playing||!continuous||!lesson)return
   const dt=last===null?0:Math.min(now-last,90)
@@ -115,8 +117,19 @@ window.YPlayer=(()=>{
   seek(next)
   raf=requestAnimationFrame(advance)
  }
- function start(){
+ async function start(){
   pause()
+  const request=playRequest
+  if(!lesson.board){
+   // On a cold connection don't run past a drawing that hasn't loaded.
+   canvas.setAttribute('aria-busy','true')
+   try{await YunaArt.ready(lesson.id)}
+   catch{
+    if(request===playRequest){stop();toast('動作插畫尚未載入，請連線後再播放。')}
+    return
+   }finally{if(request===playRequest)canvas.removeAttribute('aria-busy')}
+   if(request!==playRequest||!playing)return
+  }
   if(fresh||position>=1)seek(0)
   raf=requestAnimationFrame(advance)
  }
@@ -186,6 +199,6 @@ window.YPlayer=(()=>{
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing&&lesson)stop()})
  configure()
  // On a fresh deep link window.YPlayer is not assigned until this returns.
- if(lesson?.board||lesson&&current.rig)refresh()
+ if(lesson&&continuous)refresh()
  return {configure,refresh,paint,pause,start,zoom,snap(){if(lesson){position=anchors()[step];fresh=false}},rewind(){if(lesson&&continuous)seek(0)},get active(){return !!lesson&&continuous},get position(){return position}}
 })()

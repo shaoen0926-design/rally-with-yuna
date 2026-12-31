@@ -95,7 +95,7 @@ function addSkills78(){
  for(const [id,z,title,en,arc,film,words,related,...notes] of techniqueRows){
   const frames=notes.slice(0,4).map(line=>{const [name,cue,error]=line.split('/');return {name,cue,error,desc:name}})
   const goal=notes[4],films=film.split(' ').map(n=>'V'+n)
-  classes[id]={id,title,en,z,arc,films,frames,rig:true,new78:true,words,related,goal,
+  classes[id]={id,title,en,z,arc,films,frames,new78:true,words,related,goal,
    plan:['慢做 5 次「'+frames[1].name+'」，注意'+frames[1].cue,'定點練 6 次，'+goal+'。','與搭檔隨機切換兩種來球，記錄 10 次有幾次能做到「'+goal+'」。']}
   skillSets[z].push([title,en,films[0]]);groupKeys[z].push(id)
  }

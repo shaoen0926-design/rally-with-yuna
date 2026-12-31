@@ -49,3 +49,11 @@
  #detailRole{font-size:13px}
  #content:has(.boardZoom) .detailLine{margin:2px 0}
  #content:has(.boardZoom) .detailButtons{margin:3px 0}}
+
+/* The technique player has its own title row, clear of overhead swings. */
+#stage.inMotion:not(.courtLesson){height:119cqw}
+#stage.inMotion:not(.courtLesson) #motionCanvas{inset:11.8cqw 3cqw auto;width:94%}
+#stage.inMotion:not(.courtLesson) .side{top:99cqw}
+#stage.inMotion:not(.courtLesson) #pos{top:99.7cqw}
+#stage.inMotion:not(.courtLesson) + #desk{padding-top:2.1cqw;padding-bottom:1.6cqw}
+#stage.inMotion:not(.courtLesson) + #desk .transport{margin:1.4cqw 0 1.6cqw}

@@ -66,11 +66,15 @@ function skeleton(pts){
 // The grip belongs to the illustrated hand. The shaft and head use one rigid reusable
 // vector component. Distances are in the common 400-unit court coordinate system.
 const racketSize=112
-function equipment(f,coord) {
+function racketGeometry(f,coord) {
  const [ox,oy]=coord(f.butt), [sx,sy]=coord(f.cone)
  const deg=Math.atan2(sy-oy,sx-ox), len=Math.hypot(sx-ox,sy-oy)
  const tip=racketSize,center=tip-21.5,top=center-20.4
  const head=[ox+center*Math.cos(deg),oy+center*Math.sin(deg)]
+ return {head,len,ox,oy,deg,center,top}
+}
+function equipment(f,coord) {
+ const {head,len,ox,oy,deg,center,top}=racketGeometry(f,coord)
  let lines=''
  for(let k=-14;k<=14;k+=2)lines+='<path d="M-22 '+k+'h44" />'
  for(let k=-20;k<=20;k+=2)lines+='<path d="M'+k+' -16v32" />'
@@ -280,7 +284,7 @@ function bodySVG(f){
  const gear=equipment(f,project),j=f.joints.map(project)
  const [sx,sy,sr]=f.shadow,hit=f.focus==='hit',left=f.pose[0]==='f'
  let m='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" aria-hidden="true"><defs><radialGradient id="shade"><stop stop-color="#220646" stop-opacity=".38"/><stop offset="1" stop-color="#25013c" stop-opacity="0"/></radialGradient><clipPath id="playerClip"><path clip-rule="evenodd" fill-rule="evenodd" d="M0 0H'+sw+'V'+sh+'H0Z '+f.cut+'"/></clipPath></defs><ellipse cx="'+sx+'" cy="'+sy+'" rx="'+sr+'" ry="10" fill="url(#shade)"/>'
- m+='<g class="art"><g transform="translate('+x+' '+y+') scale('+(w/sw)+')"><g clip-path="url(#playerClip)"><image x="'+(-a)+'" y="'+(-b)+'" width="1254" height="1254" href="'+art[f.src]+'"/></g></g>'+gear.shape+'</g>'
+ m+='<g class="art">'+(f.behind?gear.shape:'')+'<g transform="translate('+x+' '+y+') scale('+(w/sw)+')"><g clip-path="url(#playerClip)"><image x="'+(-a)+'" y="'+(-b)+'" width="1254" height="1254" href="'+art[f.src]+'"/></g></g>'+(f.behind?'':gear.shape)+'</g>'
  const point=f.pose==='a'?project(f.to):hit||f.focus==='head'?gear.head:f.focus==='hand'?[(gear.ox+project(f.cone)[0])/2,(gear.oy+project(f.cone)[1])/2]:j[+f.focus]
  if(bones)m+=overlayBody(j.slice(0,9))
  if(hit||f.pose==='s2'){
@@ -480,6 +484,7 @@ skillSets.push([['短發落點','Short Serve'],['接發選線','Serve Return'],[
 classes.smash={id:'smash',arc:'smash',films:['E02','E05','G06'],frames:smashFrames,plan:['站穩後側身架拍再轉身，慢做 6 次。','請搭檔餵高球，先不跳，朝固定落點打 8 球。','搭檔餵高球再回擋，殺球後回穩接第二拍，做 6 組。']}
 addDoublesCourses()
 expandLibrary()
+installIllustrations()
 const groupNames=[...zones,'雙打專題']
 groupKeys.forEach((g,z)=>g.forEach((k,i)=>{
  const [title,en]=skillSets[z][i]
@@ -517,11 +522,9 @@ function setLesson(k){
  $('#demo').innerHTML=icon('demo')+(current.board?'站位示範':'動作示範')
 }
 function figure(){
- if(current.rig&&!window.YPlayer)return
- if(current.rig&&!YPlayer.active){YPlayer.snap();YPlayer.refresh();return}
  if(window.YPlayer?.active){YPlayer.refresh();return}
  const f=frames[step]
- $('#stage').classList.toggle('leftPose',!current.board&&f.pose?.startsWith('f')===true)
+ $('#stage').classList.toggle('leftPose',!current.board&&(f.pose?.startsWith('f')===true||f.pose==='p-reverse2'))
  if(current.id==='smash'){drawSmash();return}
  $('#figure').classList.toggle('boned',bones&&!current.board)
  $('#figure').innerHTML=current.board?mapSVG(f):bodySVG(f)
@@ -715,7 +718,7 @@ function zoomView(kind){
  on('less',()=>{move(step-1);zoomView(kind)})
  on('more',()=>{move(step+1);zoomView(kind)})
 }
-on('pos',()=>(current.rig||window.YPlayer?.active)?YPlayer.zoom():zoomView(0))
+on('pos',()=>window.YPlayer?.active?YPlayer.zoom():zoomView(0))
 
 function choose(z){
  zone=z;save('area',z)

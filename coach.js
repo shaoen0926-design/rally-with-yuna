@@ -516,10 +516,6 @@ function movie(){
   $('#bookmarks').innerHTML=model.frames.map((a,j)=>'<button data-mark="'+j+'" aria-pressed="'+(idx===j)+'">'+a.name+'<small>'+(marks[j]!==undefined?marks[j].toFixed(3)+' 秒':'未標記')+'</small></button>').join('')
   choices('mark',i=>{idx=i;if(marks[i]!==undefined)seek(marks[i]);compare()})
   $('#modelCue').textContent=f.cue
-  if(model.rig){
-   $('#modelArt').innerHTML='<canvas width="640" height="640" style="width:100%"></canvas>'
-   YunaArt.draw($('#modelArt canvas'),k,YMotion.marks[idx],{dark:dark78(),guides:false});return
-  }
   const old={step,frames,bones,guides},prev=$('#figure').innerHTML,was=$('#figure').className
   const oldPos=$('#pos').innerHTML,oldCue=$('#cue').innerHTML
   let svg
