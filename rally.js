@@ -180,6 +180,7 @@ const mistakes=[
  ['殺完留在原地','揮完拍就停住看球，下一拍追不上。','順勢收拍，恢復平衡並重新架拍，觀察搭檔和對手。']
 ]
 $('#mistakes').onclick=()=>{
+ if(!current.board)return compare78(current.id,step)
  show('常見錯誤對照','<p>比較每個階段的狀況，點選下方按鈕回到對應步驟。</p>'+(current.id==='smash'?mistakes:frames.map(f=>[f.name,f.error,f.cue])).map(([title,no,yes],i)=>'<div class="card '+(i===step?'chosen':'')+'"><b>'+format(i+1)+'　'+title+'</b><div class="no">'+no+'</div><div class="yes">'+yes+'</div><button class="block" data-go="'+i+'">查看'+frames[i].name+'</button></div>').join(''))
  $$('[data-go]').forEach(b=>b.onclick=()=>{panel.close();move(+b.dataset.go)})
 }
@@ -478,6 +479,7 @@ skillSets[2][1][0]='接殺防守'
 skillSets.push([['短發落點','Short Serve'],['接發選線','Serve Return'],['第三拍銜接','Third Shot'],['中路分工','Middle Coverage'],['攻守轉換','Transition'],['左右手輪搭','Left–Right Pair']])
 classes.smash={id:'smash',arc:'smash',films:['E02','E05','G06'],frames:smashFrames,plan:['站穩後側身架拍再轉身，慢做 6 次。','請搭檔餵高球，先不跳，朝固定落點打 8 球。','搭檔餵高球再回擋，殺球後回穩接第二拍，做 6 組。']}
 addDoublesCourses()
+expandLibrary()
 const groupNames=[...zones,'雙打專題']
 groupKeys.forEach((g,z)=>g.forEach((k,i)=>{
  const [title,en]=skillSets[z][i]
@@ -499,6 +501,7 @@ function setLesson(k){
  lastLesson=k;save('recentLesson',k)
  if(current.z<6&&zone!==current.z)choose(current.z)
  root.dataset.lesson=k
+ root.classList.toggle('new78',!!current.new78)
  const stage=$('#stage')
  stage.classList.toggle('courtLesson',!!current.board)
  stage.classList.toggle('studio',k!=='smash')
@@ -514,6 +517,8 @@ function setLesson(k){
  $('#demo').innerHTML=icon('demo')+(current.board?'站位示範':'動作示範')
 }
 function figure(){
+ if(current.rig&&!window.YPlayer)return
+ if(current.rig&&!YPlayer.active){YPlayer.snap();YPlayer.refresh();return}
  if(window.YPlayer?.active){YPlayer.refresh();return}
  const f=frames[step]
  $('#stage').classList.toggle('leftPose',!current.board&&f.pose?.startsWith('f')===true)
@@ -558,13 +563,18 @@ function back(){
 const cardLesson=k=>row(classes[k].title,groupNames[classes[k].z]+' · '+(classes[k].board?'四人跑位':'動作')+'動畫 · 跟練 '+trained(k)+'/3','course-'+k)
 function catalog(filter='所有課程'){
  const labels=['所有課程','新課程','擊球與步法','雙打站位','已開始','已完成']
- show('全部 36 課','<div class="countRow"><b>'+completeCount()+' / 36 課已完成</b><span>每課 4 步 · 3 組跟練</span></div><div class="track"><div style="height:100%;background:var(--gradient);width:'+completeCount()/allKeys.length*100+'%"></div></div><div class="chips">'+labels.map(n=>'<button data-filter="'+n+'" aria-pressed="'+(filter===n)+'">'+n+'</button>').join('')+'</div><div id="courseList"></div>')
- const fits=k=>[true,classes[k].advanced,!classes[k].board,classes[k].board,trained(k)>0&&trained(k)<3,trained(k)===3][labels.indexOf(filter)]
+ show('全部 78 課','<div class="countRow"><b>'+completeCount()+' / 78 課已完成</b><span>每課 4 步 · 3 組跟練</span></div><div class="track"><div style="height:100%;background:var(--gradient);width:'+completeCount()/allKeys.length*100+'%"></div></div><div class="chips">'+labels.map(n=>'<button data-filter="'+n+'" aria-pressed="'+(filter===n)+'">'+n+'</button>').join('')+'</div><input id="course78" type="search" class="lineInput" placeholder="搜尋這一組課程" aria-label="搜尋這一組課程"><div id="courseList"></div>')
+ const fits=k=>[true,classes[k].new78,!classes[k].board,classes[k].board,trained(k)>0&&trained(k)<3,trained(k)===3][labels.indexOf(filter)]
  $('#courseList').innerHTML=[5,2,3,0,1,4,6].map(z=>{
   const keys=groupKeys[z].filter(fits)
   return keys.length?'<h3>'+groupNames[z]+'</h3>'+keys.map(cardLesson).join(''):''
  }).join('')||'<p class="empty">這裡目前沒有課程。完成一組跟練，就能記錄進度。</p>'
  $$('[data-filter]').forEach(e=>e.onclick=()=>catalog(e.dataset.filter))
+ $('#course78').oninput=e=>{
+  const q=e.target.value.trim().toLowerCase()
+  $$('#courseList [data-key]').forEach(b=>{const c=classes[b.dataset.key.slice(7)];b.hidden=!(b.textContent+' '+(c.words||'')).toLowerCase().includes(q)})
+  $$('#courseList h3').forEach(h=>{let n=h.nextElementSibling;while(n?.matches('[data-key]')&&n.hidden)n=n.nextElementSibling;h.hidden=!n?.matches('[data-key]')})
+ }
  $$('#courseList [data-key]').forEach(e=>e.onclick=()=>go(e.dataset.key.slice(7)))
 }
 on('catalog',()=>catalog());on('lessonsMenu',()=>catalog())
@@ -657,9 +667,9 @@ function flight(){
  }
  if(current.arc==='grip'||current.arc==='feet'){
   const grip=current.arc==='grip'
-  return show(grip?'正反手換握':'上網與還原',frames.map(f=>'<div class="card"><b>'+f.name+'</b><div>'+f.cue+'</div></div>').join('')+(grip?link('握拍近照','Badminton Insight · 英文','https://badminton-insight.com/the-4-grips-in-badminton/'):''))
+  return show(grip?'正反手換握':current.title,frames.map(f=>'<div class="card"><b>'+f.name+'</b><div>'+f.cue+'</div></div>').join('')+(grip?link('握拍近照','Badminton Insight · 英文','https://badminton-insight.com/the-4-grips-in-badminton/'):''))
  }
- show('球路比較','<p>側面示意。點選球種，對照出手高度、弧線和落點。</p><div id="curveArea" class="card"></div><div class="chips">'+Object.keys(profiles).map((a,i)=>'<button data-arc="'+a+'">'+['長球','切球','殺球','平抽','放網','挑球','擋網','封球','短發球','偷後場'][i]+'</button>').join('')+'</div>')
+ show('球路比較',placement78(current.id)+'<p>側面示意。點選球種，對照出手高度、弧線和落點。</p><div id="curveArea" class="card"></div><div class="chips">'+Object.keys(profiles).map((a,i)=>'<button data-arc="'+a+'">'+['長球','切球','殺球','平抽','放網','挑球','擋網','封球','短發球','偷後場'][i]+'</button>').join('')+'</div>')
  $$('[data-arc]').forEach(e=>e.onclick=()=>trajectory(e.dataset.arc))
  trajectory(current.arc)
 }
@@ -690,7 +700,7 @@ function zoomView(kind){
  on('less',()=>{move(step-1);zoomView(kind)})
  on('more',()=>{move(step+1);zoomView(kind)})
 }
-on('pos',()=>window.YPlayer?.active?YPlayer.zoom():zoomView(0))
+on('pos',()=>(current.rig||window.YPlayer?.active)?YPlayer.zoom():zoomView(0))
 
 function choose(z){
  zone=z;save('area',z)
@@ -722,8 +732,8 @@ function watch(id,from,skill){
   const [stamp,...desc]=str.split(' '), sec=stamp.split(':').reduce((s,n)=>60*s+Number(n),0)
   return link(desc.join(' '),stamp,v.v+'&t='+sec+'s')
  }).join('')
- show(skill?skill[0]:v.category,'<p class="label">'+(skill?zones[skill[2]]+'　'+skill[1]:v.term)+'</p><div class="card"><b>'+v.problem+'</b><p>'+v.focus+'</p><div class="workout">跟著練 · '+v.people+' 人</div>'+v.task+'</div>'+link('前往 YouTube 觀看',v.teacher+' · '+v.lang,v.v)+
- button(saves.has(id)?'已收藏影片 ✓':'收藏影片','bookmark')+(id==='E02'?button('開啟正手殺球示範','smash',true):'')+(cuts?'<h3>影片段落</h3>'+cuts:'')+(v.id.startsWith('I')?'<p class="mini">影片資料核對於 2026 年 12 月 30 日。播放狀態依原頻道而定。</p>':''))
+ show(skill?skill[0]:v.category,'<p class="label">'+(skill?zones[skill[2]]+'　'+skill[1]:v.term)+'</p><div class="card"><b>'+v.problem+'</b><p>'+v.focus+'</p><div class="workout">跟著練 · '+v.people+' 人</div>'+v.task+'</div>'+'<p class="mini">'+v.title+'</p>'+link('前往 YouTube 觀看',v.teacher+' · '+v.lang,v.v)+
+ button(saves.has(id)?'已收藏影片 ✓':'收藏影片','bookmark')+(id==='E02'?button('開啟正手殺球示範','smash',true):'')+(cuts?'<h3>影片段落</h3>'+cuts:'')+(v.id.startsWith('I')&&v.id!=='I07'?'<p class="mini">影片資料核對於 2026 年 12 月 30 日。播放狀態依原頻道而定。</p>':''))
  parentPage(from)
  bindActions({bookmark:()=>{saveFilm(id);const e=$('[data-action=bookmark]');e.textContent=saves.has(id)?'已收藏影片 ✓':'收藏影片';e.setAttribute('aria-pressed',String(saves.has(id)))},smash:()=>go('smash')})
 }
@@ -740,7 +750,7 @@ function library(q='',cat='全部',focus=false,all=true,scroll=0){
   let skills=[]
   if(all&&cat==='全部'){
    skillSets.forEach((group,z)=>group.forEach(([title,en,id],i)=>{
-    if((input.value.trim()||z===5)&&matches([title,en,groupNames[z],classes[groupKeys[z][i]].board?'戰術 示範 雙打':'Yuna 分解示範']))skills.push(row(title,groupNames[z]+' · '+en,'s'+z+i))
+    if((input.value.trim()||z===5)&&matches([title,en,groupNames[z],classes[groupKeys[z][i]].words||'',classes[groupKeys[z][i]].board?'戰術 示範 雙打':'Yuna 分解示範']))skills.push(row(title,groupNames[z]+' · '+en,'s'+z+i))
    }))
    if(matches(['雙打攻防輪轉 戰術 站位 分工 搭檔 跑位 攻擊 模擬 Rotation']))skills.push(row('雙打攻防輪轉','戰術模擬 · 2 人','tactics'))
   }
@@ -748,7 +758,7 @@ function library(q='',cat='全部',focus=false,all=true,scroll=0){
   $$('#results button').forEach(b=>b.onclick=()=>{
    const value=input.value,y=panel.scrollTop,from=()=>library(value,cat,false,all,y),k=b.dataset.key
    if(k==='tactics')return strategy(0,from)
-   if(k.startsWith('s'))return openSkill(+k[1],+k[2],from)
+   if(k.startsWith('s'))return openSkill(+k[1],+k.slice(2),from)
    watch(k,from)
   })
  }
@@ -893,7 +903,7 @@ function installInfo(){
   navigator.serviceWorker.ready.then(reg=>{
    if(reg.scope!==base||!reg.active)return
    clearTimeout(wait)
-   status.textContent='離線教材已就緒，可以練習 36 課、看站位和計時。'
+   status.textContent='離線教材已就緒，可以練習 78 課、看站位和計時。'
   }).catch(()=>{status.textContent='請保持連線使用本練習室。'})
  }
  bindActions({install:async()=>{const prompt=installPrompt;installPrompt=null;if(prompt)await prompt.prompt().catch(()=>{});panel.close()},share:()=>navigator.share({title:'RALLY with YUNA',url:location.href}).catch(()=>{})})

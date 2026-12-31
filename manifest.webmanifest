@@ -22,11 +22,22 @@
       "purpose": "any maskable"
     }
   ],
-  "description": "36 堂動作與雙打戰術、問題排課、步法口令和個人訓練紀錄。",
+  "description": "78 堂動作與雙打戰術、問題排課、步法口令和個人訓練紀錄。",
   "shortcuts": [
     {
       "name": "幫我排課",
       "url": "./index.html#coach",
+      "icons": [
+        {
+          "src": "img/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "多拍組合",
+      "url": "./index.html#combo",
       "icons": [
         {
           "src": "img/icon-192.png",

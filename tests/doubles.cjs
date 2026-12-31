@@ -6,6 +6,8 @@ const lessons=[...src.matchAll(/tacticsClass\('([a-z]+)',[^\n]+\n([^\]]+)\]/g)].
  id:m[1],frames:m[2].trim().split('\n').map(row=>({coords:row.split('|')[3].split("'")[0].trim().split(' ').map(Number)}))
 }))
 assert.equal(lessons.length,17)
+for(const [id,p] of Object.entries(D.programs))if(p.indices)lessons.push({id,frames:p.indices.map(k=>({coords:p.events[k][1]}))})
+assert.equal(lessons.length,49)
 assert.deepEqual(lessons.map(l=>l.id).sort(),Object.keys(D.programs).sort())
 let flights=0,frames=0,rounds=0,minGap=Infinity,minPass=Infinity,maxReach=0
 for(const data of lessons){

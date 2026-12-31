@@ -180,6 +180,8 @@ const Doubles=(()=>{
   [4830,[36,61,47,83,37,29,66,25],2,44,32,.84,2.79,'挑向右後'],
   [6250,3],[7140,[48,61,77,89,31,29,68,27],1,80,86,2.75]
  ])
+ const routes=typeof module==='undefined'?Exchanges:require('./exchanges.js')
+ for(const k in routes.routes)programs[k]=routes.build(k,typeof classes==='undefined'?null:classes[k]?.roles)
  const {curve,clamp}=typeof module==='undefined'?YMotion:require('./kinematics.js')
  const names=['我','搭','甲','乙']
  function create({id,frames}){

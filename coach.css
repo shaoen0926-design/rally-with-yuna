@@ -104,3 +104,39 @@ main[data-lesson=round] #stage.studio .title p{font-size:3.6cqw}
 #content .filmStrip:not(.large){max-height:26svh}
 #content .filmStrip:not(.large)>*{max-height:24svh}
 #content .filmStrip:not(.large) svg{max-height:24svh}}
+/* Extended playbook */
+.launch78,.hero78{background:radial-gradient(ellipse at 94% 10%,#bf89ff94,transparent 56%),linear-gradient(120deg,#401881,#852bd7);color:#fff;border-radius:19px}
+.launch78{display:flex;width:94.4%;margin:0 auto 3.2cqw;align-items:center;justify-content:space-between;padding:3.5cqw 4.5cqw;text-align:left;font-weight:720;font-size:4.5cqw}
+.launch78 small,.hero78 small{display:block;letter-spacing:.16em;font-size:10px;color:#efdfff;margin-bottom:5px}
+.launch78 span+span{font-size:6cqw}
+.hero78{padding:18px;margin-bottom:13px;line-height:1.6;font-size:14px}
+#content .hero78 h3{color:white;font-size:23px;margin:0 0 6px}
+#content .hero78 .block{color:#582288;background:white;border:0;margin-bottom:0}
+.screen78,.stepView78,.duo78>div{background:linear-gradient(150deg,var(--soft),var(--paper));border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.screen78 canvas,.stepView78 canvas,.radar78{width:100%;max-width:min(390px,43dvh);display:block;margin:auto}
+.stepView78 canvas{max-width:250px}
+.stepView78 svg{width:100%;display:block}
+#content .ask78{margin:10px 0;font-size:16px}
+#line78,.beat78,.chain78{color:var(--brand);font-size:14px;font-weight:650;text-align:center;padding:6px 4px 10px}
+.controls78{display:grid;grid-template-columns:1fr 1.6fr 1fr 1fr;gap:7px;margin:10px 0 0}
+.controls78 button{background:var(--soft);border:1px solid var(--line);min-height:43px;border-radius:13px;color:var(--brand);font-weight:680}
+.controls78 button:nth-child(2){background:var(--gradient);color:white}
+#slider78{width:100%;height:34px;accent-color:var(--selected);margin:0}
+.duo78{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0}
+.duo78 canvas{width:100%;display:block}
+.duo78>div{color:var(--brand);font-size:14px;text-align:center;padding-top:12px}
+.duo78>div+div{color:var(--muted)}
+.axis78{display:grid;grid-template-columns:40px 1fr 20px 82px;align-items:center;gap:6px;min-height:40px}
+.axis78 input{width:100%;min-width:0;accent-color:var(--selected)}
+.axis78 small{font-size:12px;color:var(--muted)}
+#select78{width:100%;color:var(--ink);background:var(--paper);border:1px solid var(--line);font-size:16px;border-radius:12px;padding:10px;margin:0 0 10px}
+main.new78 #stage .title h1{font-size:5.65cqw}
+main.new78 #stage .title p{font-size:3.1cqw}
+main.new78 .steps button{font-size:3.05cqw;line-height:1.3;overflow-wrap:anywhere}
+main.new78 #motionFocus{font-size:2.95cqw}
+main.new78 #stage:not(.inMotion) .title h1{font-size:5.1cqw}
+#content .chips [data-branch78]{padding:8px 4px}
+@media(prefers-reduced-motion:reduce){.launch78{transition:none}}
+#courseList [hidden],#content [data-issue][hidden]{display:none}
+#course78,#issue78{display:block;width:100%;margin:12px 0}
+.place78{display:flex;align-items:center;gap:16px;padding:10px 0 0;font-size:14px}.place78 svg{width:36%;max-height:230px;flex-shrink:0}

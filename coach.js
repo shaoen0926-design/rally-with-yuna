@@ -16,6 +16,7 @@ const problems=[
  ['追身球難接','追身 身體 打到我 腰部 身上 貼身','body defence cross','屈膝讓出空間|先擋回網前|身前有空間再抽斜線','10 球當中，有幾球在身前迎到？'],
  ['攻守輪轉不順','攻守 站位 隊形 默契 換位 搭檔 雙打','transition rotate cover','挑高後左右防守|有機會下壓才站前後|看後角受壓時誰要補位','交替練攻防 8 次，留意兩人是否同時往前。']
 ].map(([title,words,keys,tips,goal])=>({title,words:words.split(' '),keys:keys.split(' '),tips:tips.split('|'),goal}))
+extendLearning()
 const weekNames=['發接發','中場平抽','防守轉攻','隨機輪搭']
 const schedule=[12,2,3,11,13,1,0,8]
 const routineNames={daily:'雙打攻防輪轉',clock:'自訂計時',feet:'六點步法'}
@@ -79,15 +80,15 @@ function study(k,label,fn){
 function practiceHub(){
  if(timer)return clockView()
  lessonBack=null
- view('練習',lead('今天練什麼？',recommend().why)+button('請 Yuna 幫我排課','plan',true)+
- '<div class="taskGrid">'+tile('weeks','list','四週計畫','每週兩次 · 自訂主題')+tile('quiz','guide','戰術測驗','30 題 · 錯題回練')+tile('feet','time','六點步法','語音與方向口令')+tile('video','play','影片對照','逐格看自己的動作')+tile('match','people','賽後回顧','找出下一次重點')+tile('log','fav','訓練日誌','紀錄與備份')+'</div>'+
- row('全部 36 課','已完成 '+completeCount()+' 課 · 含 12 堂新課','all')+row('繼續練習 · '+classes[lastLesson].title,'已完成 '+trained(lastLesson)+' / 3 組','recent')+row('雙打攻防輪轉','2 人 · 10 分鐘','daily')+row('訓練計時','自訂時間','timer')+row('搭檔默契卡','慣用手與換邊分工','partner'),
- {plan:()=>plan(),weeks:weekView,quiz:quizHub,feet:footSetup,video:()=>movie(),match:()=>matchReview(),log:()=>journal()})
+ view('練習',lead('今天練什麼？',recommend().why)+button('請 Yuna 幫我排課','plan',true)+button('多拍組合與進階學習','studio')+
+ '<div class="taskGrid">'+tile('weeks','list','四週計畫','每週兩次 · 自訂主題')+tile('quiz','guide','戰術測驗','120 題 · 錯題回練')+tile('feet','time','六點步法','語音與方向口令')+tile('video','play','影片對照','逐格看自己的動作')+tile('match','people','賽後回顧','找出下一次重點')+tile('log','fav','訓練日誌','紀錄與備份')+'</div>'+
+ row('全部 78 課','已完成 '+completeCount()+' 課 · 含 42 堂新課','all')+row('繼續練習 · '+classes[lastLesson].title,'已完成 '+trained(lastLesson)+' / 3 組','recent')+row('雙打攻防輪轉','2 人 · 10 分鐘','daily')+row('訓練計時','自訂時間','timer')+row('搭檔默契卡','慣用手與換邊分工','partner'),
+ {studio:studio78,plan:()=>plan(),weeks:weekView,quiz:quizHub,feet:footSetup,video:()=>movie(),match:()=>matchReview(),log:()=>journal()})
  const a={all:()=>catalog(),daily:startDaily,recent:()=>{go(lastLesson);practice()},timer:timerOptions,partner}
  $$('#content [data-key]').forEach(e=>e.onclick=a[e.dataset.key])
 }
 function profile(){
- view('我的練習室',lead('RALLY with YUNA','右手持拍 · 雙打輪搭')+metrics([[Math.floor(stats.seconds/60),'分鐘'],[completeCount()+'/36','課程'],[saves.size+favourites.size,'收藏']])+
+ view('我的練習室',lead('RALLY with YUNA','右手持拍 · 雙打輪搭')+metrics([[Math.floor(stats.seconds/60),'分鐘'],[completeCount()+'/78','課程'],[saves.size+favourites.size,'收藏']])+
  button('訓練日誌與備份','log',true)+button('賽後回顧','report')+button('四週練習計畫','weeks')+button('我的影片對照','movie')+button('搭檔默契卡','partner')+button('開啟收藏','saved')+button('加入主畫面','install')+
  '<p>只保存在目前裝置的瀏覽器或網頁 App。換手機前請先匯出備份。</p>',
  {log:()=>journal(),report:()=>matchReview(),weeks:weekView,movie:()=>movie(),partner,saved,install:installInfo})
@@ -95,7 +96,7 @@ function profile(){
 function matchWords(text){
  const s=text.trim().toLowerCase().replace(/\s/g,'').replaceAll('殺毬','殺球').replaceAll('搶拍子','搶拍')
  const intent=[/中[路間線].{0,9}(沒人|搶|漏)|搶.{0,4}中/,/接殺.{0,7}(只會|只能|一直|擋不)/,/接發.{0,8}(被|撲|封|慢)|接發球/,/抽.{0,6}(慢|趕不上|來不及)|換握/,/殺.{0,4}(完|後).{0,6}(空|補|漏)/,/網前.{0,6}慢|上網.{0,7}(晚|慢)/,/後場.{0,5}(變化|只有)|只會殺/,/挑.{0,5}(出界|不到|太短|不深)/,/左手|左撇/,/反[手拍].{0,5}(後場|打不遠|長球)|後場.{0,5}反[手拍]|繞頭|頭頂區/,/放網|網前.{0,4}撲/,/撞[拍位]|平抽.{0,4}(撞|搶)/,/發.{0,7}(高|不過|太短|掛網|沒過|下網)|發小球/,/追身|身體|腰腹|貼身|胸口|打到身/,/輪轉|攻守|前後站位/]
- return problems.map((p,i)=>({i,score:[...p.words,p.title].reduce((a,w)=>a+(s.includes(w)?w.length*w.length:0),intent[i].test(s)?28:0)})).filter(x=>x.score).sort((a,b)=>b.score-a.score)
+ return problems.map((p,i)=>({i,score:[...p.words,p.title].reduce((a,w)=>a+(s.includes(w)?w.length*w.length:0),(intent[i]?.test(s)?28:0)+(i>=15&&p.words.some(w=>s.includes(w))?62:0)+(s===p.title?150:0))})).filter(x=>x.score).sort((a,b)=>b.score-a.score)
 }
 function plan(id=recommend().id,week=null,why=null){
  if(timer)return clockView()
@@ -105,7 +106,7 @@ function plan(id=recommend().id,week=null,why=null){
  view(week===null?'Yuna 幫我排課':'第 '+(Math.floor(week/2)+1)+' 週 · 第 '+(week%2+1)+' 次',
  lead(p.title,why||(r.id===id?r.why:'這次先解決一個問題，三段練習逐步加難。'))+
  '<form id="problemForm"><div class="between"><input id="problemText" class="lineInput" maxlength="90" placeholder="例如 接殺常被打到身體" aria-label="描述你遇到的問題"><button class="tiny" style="flex-shrink:0">配課</button></div></form><div id="matchMsg" class="notice" role="status"></div>'+
- '<button class="subtle" id="chooseProblem">從 15 種球場困擾選擇 ›</button>'+
+ '<button class="subtle" id="chooseProblem">從 60 種球場困擾選擇 ›</button>'+
  '<h3>幾個人一起練？</h3>'+chips('team',['1 人','2 人','4 人'],[1,2,4].indexOf(n),true)+chips('length',['5 分鐘','10 分鐘','20 分鐘'],[5,10,20].indexOf(m),true)+
  button('開始連續練習','start',true)+'<div id="summary"></div><div class="goal" id="measure">'+p.goal+'</div>'+
  '<label class="switchLabel"><input type="checkbox" id="sayPlan" '+(prefs.voice?'checked':'')+'>語音換段與換人提醒</label><p class="mini">依本機關鍵字、最近 10 筆回顧和錯題推薦。每段含看示範與換人時間。請讓畫面保持開啟。</p>',
@@ -128,8 +129,9 @@ function plan(id=recommend().id,week=null,why=null){
  $('#sayPlan').onchange=drawPlan;drawPlan()
 }
 function pickProblem(id,cb,back){
- view('今天卡在哪裡？','<p>挑一個最常遇到的狀況，Yuna 會調整三段練習。</p><div class="pairs">'+problems.map((p,j)=>'<button data-issue="'+j+'" aria-pressed="'+(j===id)+'">'+p.title+'</button>').join('')+'</div>',{},back)
+ view('今天卡在哪裡？','<p>挑一個最常遇到的狀況，Yuna 會調整三段練習。</p><input type="search" class="lineInput" aria-label="篩選情境" placeholder="搜尋情境，如接殺、搭檔" id="issue78"><div class="pairs">'+problems.map((p,j)=>'<button data-issue="'+j+'" aria-pressed="'+(j===id)+'">'+p.title+'</button>').join('')+'</div>',{},back)
  choices('issue',cb)
+ $('#issue78').oninput=e=>$$('[data-issue]').forEach((b,i)=>{const p=problems[i];b.hidden=![p.title,...p.words].join(' ').includes(e.target.value.trim())})
 }
 function program(id,n,m){
  const p=problems[id],minutes={5:[1,2,2],10:[2,4,4],20:[4,8,8]}[m]
@@ -228,8 +230,8 @@ function partner(){
 function quizHub(){
  const saved=questions.filter(q=>errorsQ[q.id]?.pin||errorsQ[q.id]?.wrong)
  const done=questions.filter(q=>errorsQ[q.id]?.done)
- view('戰術測驗',lead('下一拍，你怎麼選？','看四人站位選球路。答完可以換邊，或比較來球高度不同時的選擇。')+
- metrics([[done.length+'/30','已作答'],[done.filter(q=>!errorsQ[q.id].wrong).length,'上次選到首選'],[saved.length,'待回練']])+
+ view('戰術測驗',lead('下一拍，你怎麼選？','看站位，選最符合當下的回法。換邊時以畫面左右為準。')+
+ metrics([[done.length+'/120','已作答'],[done.filter(q=>!errorsQ[q.id].wrong).length,'上次選到首選'],[saved.length,'待回練']])+
  button('同一球，兩種結果','lab')+(saved.length?button('錯題與收藏 · 換邊再試','retry',true):'')+questionGroups.map((name,i)=>row(name,done.filter(q=>q.topic===name).length+' / 6 題','quiz'+i)).join('')+button('隨機挑戰 5 題','shuffle'),{
  lab:()=>heightLab(),retry:()=>quizRun(saved,0,true),shuffle:()=>quizRun(shuffleList(questions).slice(0,5))},practiceHub)
  $$('#content [data-key]').forEach((b,i)=>b.onclick=()=>quizRun(questions.slice(i*6,i*6+6)))
@@ -245,13 +247,13 @@ function quizRun(list,index=0,mirror=false,good=0){
  let choice=null
  function draw(){
   const scene=classes[q.k].frames[q.s].coords
-  const mirrorText=str=>mirror?str.replace(/[左右]/g,c=>c==='左'?'右':'左'):str
+  const mirrorText=str=>mirror?str.replace(/[左右](?!手持拍|右兩邊)/g,c=>c==='左'?'右':'左'):str
   const answer=errorsQ[key]||{}
   const review=choice!==null
   const detail=review?'<div class="card"><b class="'+(choice===2?'warn':'yes')+'">'+['這是本題首選','可行，注意條件','先換個選擇'][choice]+'</b><p>你選了「'+mirrorText(q.opts[choice][0])+'」。'+mirrorText(q.opts[choice][1])+'</p>'+(choice===0?'':'<b class="yes">首選 · '+mirrorText(q.opts[0][0])+'</b><p>'+mirrorText(q.opts[0][1])+'</p>')+'<div class="goal">如果情況改變　'+mirrorText(q.alt)+'</div><details><summary>比較三種處理</summary>'+q.opts.map(([o,w],j)=>'<div class="copy"><b>'+['首選','備選','避開'][j]+' · '+mirrorText(o)+'</b><br>'+mirrorText(w)+'</div>').join('')+'</details></div>':''
   view(q.topic+'　'+(index+1)+' / '+list.length,
   '<div class="progress-pips">'+list.map((_,i)=>'<i class="'+(i<=index?'on':'')+'"></i>').join('')+'</div><div class="between"><span class="kTag">'+(mirror?'換邊練習':'從我方底線看')+'</span><button class="tiny" data-action="flip">左右換邊</button></div>'+
-  rallyMap(scene,mirror,q.k==='mixed'?'左':'右')+'<h3>'+mirrorText(q.q)+'</h3>'+
+  rallyMap(scene,mirror,q.k==='mixed'?'左':'右',!q.decision||review)+'<h3>'+mirrorText(q.q)+'</h3>'+
   (review?detail+button(index+1===list.length?'看本輪結果':'下一題','next',true)+button('分步示範 · '+classes[q.k].title,'lesson')+button('真人教學與練法','film')+button('練這個問題','plan'):
   order.map((j,i)=>'<button class="quizAnswer" data-choice="'+j+'"><b>'+['A','B','C'][i]+'</b>'+mirrorText(q.opts[j][0])+'</button>').join(''))+
   button(answer.pin?'已收藏 · 移除收藏':'有點猶豫 · 收藏這題','pin')+(review?'<p class="mini">本題依圖中條件建議。回練時選到首選，就會從錯題移除。收藏另行保留。</p>':''),{
@@ -422,7 +424,7 @@ function journal(filter=0,limit=15){
 }
 // Import only known structured values. Arbitrary keys, markup and timers are never restored.
 function makeBackup(){
- return {app:'RALLY-YUNA',version:1,date:Date.now(),logbook,weeks,quiz:errorsQ,stats,prefs,mate,middle:read('middle',0),
+ return {app:'RALLY-YUNA',version:1,date:Date.now(),assess:read("assess",[]),logbook,weeks,quiz:errorsQ,stats,prefs,mate,middle:read('middle',0),
   theme:document.documentElement.dataset.theme,lessons:[...favourites],films:[...saves],sets:allKeys.map(k=>[k,progress(k)])}
 }
 function validateBackup(x){
@@ -439,6 +441,9 @@ function validateBackup(x){
  check(int(x.stats.courses,1e8)&&int(x.stats.seconds,1e10))
  b.stats={courses:x.stats.courses,seconds:x.stats.seconds}
  check(Array.isArray(x.logbook)&&x.logbook.length<=1500)
+ const assess=x.assess??[]
+ check(Array.isArray(assess)&&assess.length<=30)
+ b.assess=assess.map(({at,v})=>{check(int(at,1e14)&&Array.isArray(v)&&v.length===6&&v.every(n=>int(n,5)&&n>=1));return {at,v}})
  b.logbook=x.logbook.map(({at,type,id,feel,misses,i,seconds})=>{
   check(int(at,1e14))
   if(type==='match'){check(int(id,problems.length-1)&&int(feel,2)&&(misses===null||int(misses,99)));return {at,type,id,feel,misses}}
@@ -450,12 +455,13 @@ function validateBackup(x){
  b.quiz=Object.fromEntries(entries(x.quiz,questions.length-1).map(([k,v])=>{check(v&&typeof v==='object'&&Object.values(v).every(flag));return [k,{pin:!!v.pin,wrong:!!v.wrong,done:!!v.done}]}))
  check(Array.isArray(x.lessons)&&Array.isArray(x.films)&&x.lessons.every(k=>allKeys.includes(k))&&x.films.every(k=>byID(k)))
  b.lessons=[...new Set(x.lessons)];b.films=[...new Set(x.films)]
+ if(Array.isArray(x.sets)&&x.sets.length===36&&x.sets.every(([k])=>classes[k]&&!classes[k].new78))x={...x,sets:x.sets.concat(allKeys.filter(k=>classes[k].new78).map(k=>[k,[false,false,false]]))}
  check(Array.isArray(x.sets)&&x.sets.length===allKeys.length&&new Set(x.sets.map(a=>a[0])).size===allKeys.length)
  b.sets=x.sets.map(([k,v])=>{check(allKeys.includes(k)&&Array.isArray(v)&&v.length===3&&v.every(flag));return [k,v]})
  return b
 }
 function restoreBackup(b){
- const pairs=[['log',b.logbook],['middle',b.middle],['weeks',b.weeks],['mate',b.mate],['records',b.stats],['prefs',b.prefs],['quiz',b.quiz],['theme',b.theme],['favouriteLessons',b.lessons],['fav',b.lessons.includes('smash')],['films',b.films],...b.sets.map(([k,v])=>[setKey(k),v])]
+ const pairs=[['assess',b.assess],['log',b.logbook],['middle',b.middle],['weeks',b.weeks],['mate',b.mate],['records',b.stats],['prefs',b.prefs],['quiz',b.quiz],['theme',b.theme],['favouriteLessons',b.lessons],['fav',b.lessons.includes('smash')],['films',b.films],...b.sets.map(([k,v])=>[setKey(k),v])]
  const before=pairs.map(([k])=>['yuna.v1.'+k,localStorage.getItem('yuna.v1.'+k)])
  try{for(const [k,v] of pairs)localStorage.setItem('yuna.v1.'+k,JSON.stringify(v))}
  catch(e){for(const [k,v] of before){if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}throw e}
@@ -510,6 +516,10 @@ function movie(){
   $('#bookmarks').innerHTML=model.frames.map((a,j)=>'<button data-mark="'+j+'" aria-pressed="'+(idx===j)+'">'+a.name+'<small>'+(marks[j]!==undefined?marks[j].toFixed(3)+' 秒':'未標記')+'</small></button>').join('')
   choices('mark',i=>{idx=i;if(marks[i]!==undefined)seek(marks[i]);compare()})
   $('#modelCue').textContent=f.cue
+  if(model.rig){
+   $('#modelArt').innerHTML='<canvas width="640" height="640" style="width:100%"></canvas>'
+   YunaArt.draw($('#modelArt canvas'),k,YMotion.marks[idx],{dark:dark78(),guides:false});return
+  }
   const old={step,frames,bones,guides},prev=$('#figure').innerHTML,was=$('#figure').className
   const oldPos=$('#pos').innerHTML,oldCue=$('#cue').innerHTML
   let svg
@@ -545,10 +555,10 @@ function movie(){
 }
 on('me',profile);on('toPractice',practiceHub);on('partner',partner)
 on('startDaily',()=>plan());on('quiz',quizHub);on('footwork',footSetup);on('review',()=>matchReview())
-on('tactics',()=>view('雙打戰術',lead('先看站位，再做判斷','比較一球兩種結果，或挑一組戰術題。')+button('戰術測驗 · 30 題','quiz',true)+button('同一球，兩種結果','lab')+button('雙打攻防輪轉','sim')+button('搭檔默契卡','pair')+button('四人跑位動畫 · 17 堂','catalog'),{quiz:quizHub,lab:()=>heightLab(),sim:()=>strategy(0,()=>$('#tactics').click()),pair:partner,catalog:()=>catalog('雙打站位')}))
+on('tactics',()=>view('雙打戰術',lead('先看站位，再做判斷','比較一球兩種結果，或挑一組戰術題。')+button('多拍組合 · 來球與應對','combo',true)+button('局末實戰挑戰','clutch')+button('戰術測驗 · 120 題','quiz')+button('同一球，兩種結果','lab')+button('雙打攻防輪轉','sim')+button('搭檔默契卡','pair')+button('四人跑位動畫 · 41 堂','catalog'),{combo:()=>combo78(),clutch:()=>clutch78(),quiz:quizHub,lab:()=>heightLab(),sim:()=>strategy(0,()=>$('#tactics').click()),pair:partner,catalog:()=>catalog('雙打站位')}))
 function openRoute(){
- const fn={coach:()=>plan(),quiz:quizHub,footwork:footSetup,weeks:weekView,review:()=>matchReview(),log:()=>journal(),movie,practice:practiceHub,partner,lab:()=>heightLab(),advanced:()=>catalog('新課程'),doubles:()=>catalog('雙打站位')}[location.hash.slice(1)]
- if(typeof fn==='function'&&Object.hasOwn({coach:1,quiz:1,footwork:1,weeks:1,review:1,log:1,movie:1,practice:1,partner:1,lab:1,advanced:1,doubles:1},location.hash.slice(1)))fn()
+ const fn={studio:studio78,combo:()=>combo78(),radar:radar78,steps:()=>feet78(),challenge:()=>clutch78(),compare:()=>compare78(),analysis:()=>analysis78(),coach:()=>plan(),quiz:quizHub,footwork:footSetup,weeks:weekView,review:()=>matchReview(),log:()=>journal(),movie,practice:practiceHub,partner,lab:()=>heightLab(),advanced:()=>catalog('新課程'),doubles:()=>catalog('雙打站位')}[location.hash.slice(1)]
+ if(typeof fn==='function'&&Object.hasOwn({studio:1,combo:1,radar:1,steps:1,challenge:1,compare:1,analysis:1,coach:1,quiz:1,footwork:1,weeks:1,review:1,log:1,movie:1,practice:1,partner:1,lab:1,advanced:1,doubles:1},location.hash.slice(1)))fn()
 }
 window.addEventListener('hashchange',openRoute)
-coachRefresh();runTimer();openRoute()
+on('studio',studio78);coachRefresh();runTimer()

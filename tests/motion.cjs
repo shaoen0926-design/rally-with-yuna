@@ -9,7 +9,7 @@ const bones=[
  ['butt','handle',8.5],['handle','strings',46.5],['strings','tip',12.5],['butt','tip',67.5]
 ]
 const same=(v,d,msg)=>assert.ok(Math.abs(v-d)<1e-6,msg+' · '+v+' vs '+d)
-assert.equal(Object.keys(catalog).length,19)
+assert.equal(Object.keys(catalog).length,37)
 let count=0,impacts=0
 for(const s of Object.values(catalog)){
  const id=s.id,first=pose(id,0),last=pose(id,1)
@@ -40,5 +40,5 @@ for(const s of Object.values(catalog)){
   if(s.family==='serve')assert.ok(ball[1]+10<115)
  }
 }
-assert.equal(impacts,17)
-console.log(count+' poses · '+impacts+' contacts · '+bones.length+' fixed dimensions · 19 loops OK')
+assert.equal(impacts,32)
+console.log(count+' poses · '+impacts+' contacts · '+bones.length+' fixed dimensions · 37 loops OK')

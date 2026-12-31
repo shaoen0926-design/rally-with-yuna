@@ -17,7 +17,7 @@ function addDoublesCourses(){
  ['I04','doV0m6MNTCo','Badminton Insight','反手放網如何控制過網高度？','Backhand Net Shot','How To Hit A Perfect Doubles Net Shot Every Time','對照正反手迎球時拍面角度和手指力量。','兩人隔網輪流放短，試著連續 6 拍。',[]],
  ['I05','BQfXztjZcIA','Badminton Insight','球直衝身體怎麼留出空間？','Body Defence','How To Defend A Powerful Smash In Badminton','看接殺前重心和手肘位置，對照自己的準備動作。','搭檔慢速餵球到兩側與中線，回擋後重新舉拍。',['00:16 第一個要點','04:43 第四個要點','08:50 最後提醒']],
  ['I06','rFe9hwzX1pM','Badminton Insight','接殺何時能抽對角？','Cross-court Defence','How To Play Cross From A Smash In Doubles','比較觸球在身前或靠近身體時的出拍空間。','每人練 6 次，來不及就改擋直線。',[]],
- ['I07','W_mgrR9VNwo','KC Badminton','前後進攻怎麼回到並排？','Doubles Rotation','Mastering Badminton Vol.2 Doubles Rotation Part 1','留意前後場兩人的回位路線。','一人喊球路，搭檔配合變換隊形 8 次。',[]],
+ ['I07','eOIpx3fX9WE','Shuttle Life','雙打進攻時如何輪轉？','Doubles Rotation','BADMINTON EXERCISE #82 - OFFENSIVE DOUBLE ROTATIONS + TACTICS','留意前後場兩人的回位路線。','一人喊球路，搭檔配合變換隊形 8 次。',[]],
  ['I08','nXudpuO6pMs','Badminton Insight','頭頂區移動怎麼接上回位？','Scissor Kick','How To Do A Scissor Kick','從右手持拍視角找出退到球後的時機。','先慢走到左後場再回中，重複 6 次。',['01:02 持拍側腳發力','05:09 三種練習層級']]
  ]
  for(const [id,v,teacher,problem,term,title,focus,task,cuts] of newFilms)videos.push({id,v,teacher,problem,term,title,focus,task,cuts,category:'進階雙打',lang:'英語',people:2})

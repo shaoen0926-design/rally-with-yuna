@@ -131,7 +131,7 @@ const CourtArt=(()=>{
       const i=first+j,cy=y+45+30*j
       marker(i,26,cy,10)
       const task=i<2?roles[i]:i===a.who?'出拍':i===b.who?'準備接':pos[i*2+1]>34?'顧網前':pos[i*2+1]<21?'守後場':'補中場'
-      text(task,71,cy,task.length>4?11.7:13,ink,680)
+      text(task,71,cy,Math.min(13,61/task.length),ink,680)
      }
     }
     team(2,83,'對方');team(0,245,'我方分工')

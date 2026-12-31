@@ -16,8 +16,8 @@ const YunaArt=(()=>{
   const view={ox:200-(min+max)*scale/2,oy:365,scale,top,min,max}
   cache.set(id,view);return view
  }
- function draw(canvas,id,time,{bones=false,guides=true,dark=false,zoom='',plain=false}={}){
-  const p=pose(id,time),{s,t,hip,chest,head,neck,shoulderR,shoulderL,elbow,wrist,handle,handL,wristL,elbowL,ankleR,ankleL,kneeL,kneeR,hipL,hipR,roll,r,look,yaw,lean,grip}=p
+ function draw(canvas,id,time,{bones=false,guides=true,dark=false,zoom='',plain=false,late=false}={}){
+  const p=pose(id,late?Math.max(0,time-.14):time),{s,t,hip,chest,head,neck,shoulderR,shoulderL,elbow,wrist,handle,handL,wristL,elbowL,ankleR,ankleL,kneeL,kneeR,hipL,hipR,roll,r,look,yaw,lean,grip}=p
   const c=canvas.getContext('2d'),W=canvas.width,H=canvas.height
   let {ox,oy,scale}=camera(id)
   if(zoom){
@@ -206,7 +206,12 @@ const YunaArt=(()=>{
    })
   }
   function bird(){
-   const v=shuttle(p)
+   let v=shuttle(p)
+   if(late&&v){
+    const dt=time-.6,serve=s.family==='serve'
+    if(serve)v=add(s.contact,[0,Math.min(1,-Math.max(0,time-.49)*180),0])
+    else v=dt<=0?shuttle({...p,t:time}):add(s.contact,[-290*dt,-(s.family==='high'?250:133)*dt-260*dt*dt,0])
+   }
    if(!v)return
    const serve=s.family==='serve'&&t<.6
    if(s.family==='serve'&&t>.89)return
@@ -225,8 +230,9 @@ const YunaArt=(()=>{
   if(guides&&s.family!=='grip'){
    if(s.family==='feet'){
     const y=1
-    line([[-12,y],[78,y]],ink,1,[3,3])
-    for(const x of [-12,78])oval(x,y,12,2.4,'#ca7ef859',ink,.8)
+    const feet=[ankleR[0],ankleL[0]]
+    line([[Math.min(...feet),y],[Math.max(...feet),y]],ink,1,[3,3])
+    for(const x of feet)oval(x,y,12,2.4,'#ca7ef859',ink,.8)
    }else{
     if(t>.44&&t<.86){
      const pts=Array.from({length:19},(_,i)=>shuttle({...p,t:.60+i/160}))

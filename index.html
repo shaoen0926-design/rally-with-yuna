@@ -48,6 +48,7 @@ document.documentElement.dataset.theme=read('theme',matchMedia('(prefers-color-s
   <button id="timer"><span></span>訓練計時</button>
  </div>
  <div id="tools"><button id="quiz" class="tool"><i data-icon="guide"></i>戰術測驗</button><button id="footwork" class="tool"><i data-icon="time"></i>六點步法</button><button id="review" class="tool"><i data-icon="list"></i>賽後回顧</button></div>
+ <button id="studio" class="launch78"><span><small>YUNA  /  PLAYBOOK</small>多拍組合與進階學習</span><span aria-hidden="true">↗</span></button>
  <button class="promo" id="partner">
    <span class="cover"></span>
    <span class="hand"><i data-icon="racquet"></i>右手持拍</span>
@@ -64,7 +65,7 @@ document.documentElement.dataset.theme=read('theme',matchMedia('(prefers-color-s
    <h1>互動羽球場</h1>
    <p>點選場區，查看技巧</p>
    <button class="hand" id="rightInfo"><i data-icon="racquet"></i>右手持拍<i data-icon="info"></i></button>
-<button id="catalog">全部 36 課 <i data-icon="nextSmall"></i></button>
+<button id="catalog">全部 78 課 <i data-icon="nextSmall"></i></button>
    </div>
  </div>
  <div class="map" aria-label="選擇我方半場上的位置" role="group">
@@ -136,7 +137,7 @@ document.documentElement.dataset.theme=read('theme',matchMedia('(prefers-color-s
 <nav id="baseNav" aria-label="主要選單"><button id="toHome"></button><button id="toPractice"></button><button id="saved"></button><button id="me"></button></nav></main>
 <dialog id="panel" aria-labelledby="panelTitle"><div class="bar"><button id="sheetBack" aria-label="返回清單" hidden></button><h2 id="panelTitle"></h2><button aria-label="關閉" id="close"></button></div><div id="content"></div></dialog>
 <div id="toast" role="status" hidden></div>
-<script src="courses.js"></script><script src="rally.js"></script><script src="questions.js"></script><script src="coach.js"></script>
-<script src="kinematics.js"></script><script src="yuna.js"></script><script src="doubles.js"></script><script src="court-art.js"></script><script src="motion.js"></script><script>if(location.protocol!=="file:"&&"serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).catch(()=>{})</script>
+<script src="skills78.js"></script><script src="exchanges.js"></script><script src="strategy78.js"></script><script src="films78.js"></script><script src="learning.js"></script><script src="studio.js"></script><script src="courses.js"></script><script src="rally.js"></script><script src="questions.js"></script>
+<script src="kinematics.js"></script><script src="yuna.js"></script><script src="doubles.js"></script><script src="court-art.js"></script><script src="coach.js"></script><script src="motion.js"></script><script>openRoute()</script><script>if(location.protocol!=="file:"&&"serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).catch(()=>{})</script>
 </body>
 </html>

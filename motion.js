@@ -9,11 +9,12 @@ window.YPlayer=(()=>{
   const next=root.dataset.page==='smash'?(boards[current.id]||catalog[current.id]):null
   if(lesson!==next){lesson=next;position=anchors()[step];fresh=!hasStarted||step===(lesson?.board?0:2)}
   const active=!!lesson&&continuous
-  stage.classList.toggle('inMotion',active)
+  const rigStill=!!lesson&&current.rig&&!continuous
+  stage.classList.toggle('inMotion',active||rigStill)
   $('#motionBar').classList.toggle('isBoard',!!lesson?.board)
   $('#timeTrack i').innerHTML=lesson?.board?lesson.rounds.flatMap(r=>r.shots).map(({a})=>'<b style="left:'+100*a.ms/lesson.duration+'%"></b>').join(''):''
-  $('#figure').hidden=active
-  canvas.hidden=!active
+  $('#figure').hidden=active||rigStill
+  canvas.hidden=!active&&!rigStill
   if(!active)$('#motionFocus').hidden=true
   $('#motionBar').hidden=!lesson
   $('#motionBar').classList.toggle('isStill',!active)
@@ -25,12 +26,13 @@ window.YPlayer=(()=>{
  function switchMode(value){
   if(continuous===value)return
   stop();continuous=value;configure()
-  if(continuous){position=anchors()[step];fresh=step===(lesson.board?0:2)}
+  if(continuous||current.rig){position=anchors()[step];fresh=step===(lesson.board?0:2)}
   figure()
  }
  $('#animated').onclick=()=>switchMode(true)
  $('#stills').onclick=()=>switchMode(false)
  function focus(){
+  if(current.rig)return frames[step].name
   const t=position,f=lesson.family
   if(f==='grip')return t<.26?'手指放鬆':t<.51?'虎口成 V':t<.75?'拇指抵寬面':'回到鬆握'
   if(f==='feet')return t<.26?'墊步落地':t<.51?'右腳上步':t<.72?'膝與腳尖同向':'右腳推回'
@@ -49,7 +51,7 @@ window.YPlayer=(()=>{
   el.setAttribute('aria-valuetext',frames[step].name+'，'+Math.round(position*100)+'%')
  }
  function paint(){
-  if(!lesson||!continuous)return
+  if(!lesson||(!continuous&&!current.rig))return
   const dark=document.documentElement.dataset.theme==='dark',options={bones,guides,dark}
   const state=lesson.board?lesson.sample(position):null
   if(state)CourtArt.draw(canvas,state,options)
@@ -175,6 +177,6 @@ window.YPlayer=(()=>{
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing&&lesson)stop()})
  configure()
- if(lesson)refresh()
+ if(lesson){if(!continuous&&current.rig)position=anchors()[step];refresh()}
  return {configure,refresh,paint,pause,start,zoom,snap(){if(lesson){position=anchors()[step];fresh=false}},rewind(){if(lesson&&continuous)seek(0)},get active(){return !!lesson&&continuous},get position(){return position}}
 })()
