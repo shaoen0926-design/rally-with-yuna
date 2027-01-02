@@ -93,6 +93,25 @@ function drawSmash(){
  const f=frames[step],[x,y,w,h]=f.box, [a,b,sw,sh]=f.clip
  const coord=([u,v])=>[x+w*u/sw,y+h*v/sh]
  const [sx,sy,sr]=f.shadow
+ if(f.fullArt){
+  const [hx,hy]=f.contact
+  let markup='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="右手正手殺球，'+f.name+'"><defs><radialGradient id="blur"><stop stop-color="#2f1256" stop-opacity=".44"/><stop offset="1" stop-color="#230742" stop-opacity="0"/></radialGradient><linearGradient id="feather"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#ddccff"/></linearGradient><clipPath id="playerClip"><rect width="'+sw+'" height="'+sh+'"/></clipPath></defs><ellipse cx="'+sx+'" cy="'+sy+'" rx="'+sr+'" ry="10" fill="url(#blur)"/>'
+  markup+='<g class="art"><g transform="translate('+x+' '+y+') scale('+(w/sw)+')"><g clip-path="url(#playerClip)"><image x="'+(-a)+'" y="'+(-b)+'" width="'+f.atlasW+'" height="'+f.atlasH+'" href="'+art[f.src]+'"/></g></g></g>'
+  if(step===2){
+   markup+='<g transform="translate('+hx+' '+hy+')">'
+   if(guides)markup+='<g fill="none" stroke="var(--ball)" stroke-linecap="round" stroke-linejoin="round"><path d="M14 10 Q86 58 106 142" stroke-width="2.7" stroke-dasharray="5 6"/><path d="m96 135 10 9 5-14" stroke-width="3"/><circle r="9.7" stroke-width="2"/></g>'
+   markup+='<g transform="translate(1.9 -1.6) rotate(-39)"><g fill="url(#feather)" stroke="#9d7bc3" stroke-width=".8"><path d="M4-3 20-8Q22-7 22 0T20 8L4 3Z"/><path d="M4-2 21-4M4 2 21 4M4 0H22M12-5V5"/><path d="M6-3.6H1a3.6 3.6 0 0 0 0 7.2H6Z"/></g><path d="M5-3.6V3.6" stroke="#7625c8" stroke-width="2"/></g></g>'
+  }
+  if(guides&&step===2)markup+=label(f.desc,[332,38],f.contact)
+  markup+='</svg>'
+  $('#figure').classList.toggle('boned',false)
+  $('#figure').innerHTML=markup
+  $('#pos').innerHTML='<strong>'+format(step+1)+'</strong> / 04'
+  $('#cue').textContent=f.cue
+  $$('.steps button').forEach((e,i)=>{e.classList.toggle('done',i<step);if(i===step)e.setAttribute('aria-current','step');else e.removeAttribute('aria-current')})
+  $('.steps').style.setProperty('--progress',(step/3*100)+'%')
+  return
+ }
  const gear=equipment(f,coord)
  const [hx,hy]=gear.head
  let markup='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="右手正手殺球，'+f.name+'"><defs><radialGradient id="blur"><stop stop-color="#2f1256" stop-opacity=".44"/><stop offset="1" stop-color="#230742" stop-opacity="0"/></radialGradient><linearGradient id="feather"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#ddccff"/></linearGradient><clipPath id="playerClip"><path clip-rule="evenodd" fill-rule="evenodd" d="M0 0H'+sw+'V1254H0Z '+f.cut+'"/></clipPath></defs><ellipse cx="'+sx+'" cy="'+sy+'" rx="'+sr+'" ry="10" fill="url(#blur)"/>'
@@ -280,9 +299,20 @@ function overlayBody(pts){
 }
 function bodySVG(f){
  const [x,y,w,h]=f.box,[a,b,sw,sh]=f.clip
+ const [sx,sy,sr]=f.shadow,hit=f.focus==='hit',left=f.left||f.pose[0]==='f'
+ if(f.fullArt){
+  let m='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" aria-hidden="true"><defs><radialGradient id="shade"><stop stop-color="#220646" stop-opacity=".38"/><stop offset="1" stop-color="#25013c" stop-opacity="0"/></radialGradient><clipPath id="playerClip"><rect width="'+sw+'" height="'+sh+'"/></clipPath></defs><ellipse cx="'+sx+'" cy="'+sy+'" rx="'+sr+'" ry="10" fill="url(#shade)"/>'
+  m+='<g class="art"><g transform="translate('+x+' '+y+') scale('+(w/sw)+')"><g clip-path="url(#playerClip)"><image x="'+(-a)+'" y="'+(-b)+'" width="'+f.atlasW+'" height="'+f.atlasH+'" href="'+art[f.src]+'"/></g></g></g>'
+  if(hit&&f.contact){
+   const [hx,hy]=f.contact
+   m+='<g transform="translate('+hx+' '+hy+')">'+(guides?'<circle r="12" fill="#ffb56533" stroke="#ff962e" stroke-width="2.3"/>':'')+
+   '<g transform="rotate('+(left?211:hx>350?-73:hy<43?-8:-33)+')" stroke="#804bbe" stroke-width=".95" fill="#f7efff" stroke-linejoin="round"><path d="M5 -3L22 -8Q26 0 22 8L5 3Z"/><path d="M5-2L23-4M5 2L23 4M4 0H24M14 -5V5M5-3H2a3.2 3.2 0 0 0 0 6H5Z"/><path d="M6 -3.5V3.5" stroke-width="2.2"/></g></g>'
+   if(guides)m+=label(f.desc,[left?68:332,Math.max(40,Math.min(180,hy+10))],f.contact)
+  }
+  return m+'</svg>'
+ }
  const project=([u,v])=>[x+u*w/sw,y+v*h/sh]
  const gear=equipment(f,project),j=f.joints.map(project)
- const [sx,sy,sr]=f.shadow,hit=f.focus==='hit',left=f.pose[0]==='f'
  let m='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" aria-hidden="true"><defs><radialGradient id="shade"><stop stop-color="#220646" stop-opacity=".38"/><stop offset="1" stop-color="#25013c" stop-opacity="0"/></radialGradient><clipPath id="playerClip"><path clip-rule="evenodd" fill-rule="evenodd" d="M0 0H'+sw+'V'+sh+'H0Z '+f.cut+'"/></clipPath></defs><ellipse cx="'+sx+'" cy="'+sy+'" rx="'+sr+'" ry="10" fill="url(#shade)"/>'
  m+='<g class="art">'+(f.behind?gear.shape:'')+'<g transform="translate('+x+' '+y+') scale('+(w/sw)+')"><g clip-path="url(#playerClip)"><image x="'+(-a)+'" y="'+(-b)+'" width="1254" height="1254" href="'+art[f.src]+'"/></g></g>'+(f.behind?'':gear.shape)+'</g>'
  const point=f.pose==='a'?project(f.to):hit||f.focus==='head'?gear.head:f.focus==='hand'?[(gear.ox+project(f.cone)[0])/2,(gear.oy+project(f.cone)[1])/2]:j[+f.focus]
@@ -702,14 +732,19 @@ function zoomView(kind){
  const choices=isBoard?['站位全圖']:['握拍','腳步','全身']
  let box=[0,0,400,384]
  if(!isBoard){
-  const [x,y,w,h]=f.box,[a,b,sw,sh]=f.clip
-  const coord=([u,v])=>[x+u*w/sw,y+v*h/sh]
-  const [ax,ay]=coord(f.butt),[bx,by]=coord(f.cone)
-  const legs=f.joints?[f.joints[5],f.joints[8]]:[f.pts[10],f.pts[11]]
-  const [p1,p2]=legs.map(coord)
-  const wide=Math.max(174,Math.abs(p2[0]-p1[0])+108)
-  if(kind===0)box=[(ax+bx)/2-49,(ay+by)/2-37,98,74]
-  if(kind===1)box=[(p1[0]+p2[0])/2-wide/2,384-wide*.65,wide,wide*.65]
+  if(f.fullArt){
+   if(kind===0)box=f.zoom?.upper||[85,20,230,230]
+   if(kind===1)box=f.zoom?.feet||[110,248,180,140]
+  }else{
+   const [x,y,w,h]=f.box,[a,b,sw,sh]=f.clip
+   const coord=([u,v])=>[x+u*w/sw,y+v*h/sh]
+   const [ax,ay]=coord(f.butt),[bx,by]=coord(f.cone)
+   const legs=f.joints?[f.joints[5],f.joints[8]]:[f.pts[10],f.pts[11]]
+   const [p1,p2]=legs.map(coord)
+   const wide=Math.max(174,Math.abs(p2[0]-p1[0])+108)
+   if(kind===0)box=[(ax+bx)/2-49,(ay+by)/2-37,98,74]
+   if(kind===1)box=[(p1[0]+p2[0])/2-wide/2,384-wide*.65,wide,wide*.65]
+  }
  }
  art.setAttribute('viewBox',box.join(' '))
  const canvas=art.outerHTML.replace(/id="([^"]+)"/g,'id="detail-$1"').replace(/url\(#/g,'url(#detail-')

@@ -141,7 +141,74 @@ const poseSheets={
   [[788,629,298,617],1013,882,1080,908,897,791,923,851,1015,869,908,971,965,1056,976,1183,878,972,874,1074,821,1181]
  ]
 }
-const painted={}
+// Unified 8-frame full-art basic technique atlases (2048 × 1024 = 4 × 2 cells of 512 × 512).
+// Each atlas keeps one consistent Yuna identity and hand-painted racket across still and motion views.
+const basicSheets={
+ smash:{
+  src:'img/basic/smash.webp',
+  steps:[1,2,4,6],
+  times:[0,170,400,510,600,710,860,950],
+  contact:[197.7,34],
+  air:[0,0,0,1,1,0,0,0],
+  left:false,
+  zoom:{grip:[175,62,150,150],upper:[82,22,236,236],feet:[110,248,180,140]}
+ },
+ drop:{
+  src:'img/basic/drop.webp',
+  steps:[1,2,4,6],
+  times:[0,170,400,510,600,710,860,950],
+  contact:[277.7,60.9],
+  air:[0,0,0,0,0,0,0,0],
+  left:false,
+  zoom:{grip:[185,40,170,170],upper:[92,20,236,236],feet:[110,248,180,140]}
+ },
+ backclear:{
+  src:'img/basic/backclear.webp',
+  steps:[1,2,4,6],
+  times:[0,170,400,510,600,710,860,950],
+  contact:[249.6,63.3],
+  air:[0,0,0,0,0,0,0,0],
+  left:false,
+  zoom:{grip:[175,40,170,170],upper:[90,22,236,236],feet:[110,248,180,140]}
+ },
+ foredrive:{
+  src:'img/basic/foredrive.webp',
+  steps:[1,2,4,6],
+  times:[0,170,400,510,600,710,860,950],
+  contact:[62.1,148.8],
+  air:[0,0,0,0,0,0,0,0],
+  left:true,
+  zoom:{grip:[30,90,175,175],upper:[70,55,245,235],feet:[110,248,180,140]}
+ },
+ backdrive:{
+  src:'img/basic/backdrive.webp',
+  steps:[1,2,4,6],
+  times:[0,170,400,510,600,710,860,950],
+  contact:[268.4,112.9],
+  air:[0,0,0,0,0,0,0,0],
+  left:false,
+  zoom:{grip:[175,70,175,175],upper:[95,45,240,235],feet:[110,248,180,140]}
+ },
+ switch:{
+  src:'img/basic/switch.webp',
+  steps:[1,2,4,6],
+  times:[0,170,400,510,600,710,860,950],
+  contact:[221.5,109],
+  air:[0,0,0,0,0,0,0,0],
+  left:false,
+  zoom:{grip:[115,95,170,170],upper:[85,45,230,230],feet:[110,248,180,140]}
+ },
+ defence:{
+  src:'img/basic/defence.webp',
+  steps:[1,2,4,6],
+  times:[0,170,400,510,600,710,860,950],
+  contact:[273.4,202.7],
+  air:[0,0,0,0,0,0,0,0],
+  left:false,
+  zoom:{grip:[165,130,180,180],upper:[90,65,240,235],feet:[105,248,190,140]}
+ }
+}
+const painted={},basicFrames={}
 function installIllustrations(){
  for(const [id,rows] of Object.entries(poseSheets)){
   const src='full-'+id,lesson=classes[id]
@@ -166,6 +233,24 @@ function installIllustrations(){
    const focus=lesson?.arc==='feet'?[5,4,5,8][i]:[0,1,'hit','hand'][i]
    const f={...frameFor(pose),pose,focus,plate:true,behind:['hook3','scissor1'].includes(id+i)}
    return lesson?Object.assign(lesson.frames[i],f):f
+  })
+ }
+ for(const [id,sheet] of Object.entries(basicSheets)){
+  const src='basic-'+id,lesson=classes[id]
+  if(!lesson)continue
+  art[src]=sheet.src
+  basicFrames[id]=Array.from({length:8},(_,cell)=>{
+   const col=cell%4,row=Math.floor(cell/4)
+   return {
+    src,fullArt:true,atlasW:2048,atlasH:1024,cell,
+    clip:[col*512,row*512,512,512],box:[0,0,400,400],cut:'',
+    shadow:[200,369,sheet.air?.[cell]?58:74],
+    contact:sheet.contact,left:!!sheet.left,zoom:sheet.zoom,
+    pose:(sheet.left?'f':'b')+'-'+id+cell
+   }
+  })
+  sheet.steps.forEach((cell,i)=>{
+   Object.assign(lesson.frames[i],basicFrames[id][cell])
   })
  }
 }

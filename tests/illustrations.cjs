@@ -52,10 +52,16 @@ for(const id of all){
   const {gear:g,joints,scale,f}=YunaArt.sample(id,ms/1000)
   const [x,y]=g.head
   const tag=id+' '+ms+' '+f.src+' '+[x,y]
-  assert.ok(scale>0&&g.len>10&&g.len<52,tag+' grip')
-  assert.ok(Math.abs(Math.hypot(x-g.ox,y-g.oy)+21.5-racketSize)<1e-6,tag+' length')
-  assert.ok(x>=21&&x<=379&&y>=21&&y<=379,tag+' hoop')
-  assert.ok(joints.every(([u,v])=>u>0&&u<400&&v>0&&v<400),tag+' body')
+  if(f.fullArt){
+   const [cx,cy,cw,ch]=f.clip
+   assert.ok(scale>0&&cx>=0&&cy>=0&&cx+cw<=f.atlasW&&cy+ch<=f.atlasH,tag+' fullArt bounds')
+   assert.ok(x>=21&&x<=379&&y>=21&&y<=379,tag+' contact')
+  }else{
+   assert.ok(scale>0&&g.len>10&&g.len<52,tag+' grip')
+   assert.ok(Math.abs(Math.hypot(x-g.ox,y-g.oy)+21.5-racketSize)<1e-6,tag+' length')
+   assert.ok(x>=21&&x<=379&&y>=21&&y<=379,tag+' hoop')
+   assert.ok(joints.every(([u,v])=>u>0&&u<400&&v>0&&v<400),tag+' body')
+  }
   checks++
  }
 }

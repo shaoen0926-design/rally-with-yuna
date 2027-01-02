@@ -58,12 +58,26 @@ const YunaArt=(()=>{
  }
  function project(f,dx=0,dy=0){
   const [x,y,w,h]=f.box,[,,sw,sh]=f.clip
+  if(f.fullArt){
+   const head=f.contact||[200,80]
+   const joints=[[200,130],[170,155],[155,120],[188,215],[175,285],[162,355],[212,215],[228,285],[242,355]]
+   return {f,x:x+dx,y:y+dy,scale:w/sw,joints,gear:{head,len:24,ox:head[0],oy:head[1]+40,deg:-Math.PI/2,center:90.5,top:70.1}}
+  }
   const point=([u,v])=>[x+dx+w*u/sw,y+dy+h*v/sh]
   const joints=(f.joints||[0,1,2,6,8,10,7,9,11].map(i=>f.pts[i])).map(point)
   return {f,x:x+dx,y:y+dy,scale:w/sw,joints,gear:racketGeometry(f,point)}
  }
  function timeline(id){
   if(tracks.has(id))return tracks.get(id)
+  if(typeof basicSheets!=='undefined'&&basicSheets[id]){
+   const sheet=basicSheets[id],cels=basicFrames[id]
+   const keys=sheet.times.map((ms,i)=>({f:cels[i],t:ms/1000,dx:0}))
+   const contact=sheet.contact||[200,80]
+   const headPath=()=>contact
+   const track={keys,sources:[cels[0].src],headPath,contact,fullArt:true}
+   tracks.set(id,track)
+   return track
+  }
   const lesson=classes[id]
   const keys=lesson.frames.map((f,i)=>({f,t:marks[i]}))
   for(const row of exposures[id].split(' ')){
@@ -85,10 +99,11 @@ const YunaArt=(()=>{
   return track
  }
  function sample(id,t){
-  const {keys}=timeline(id)
+  const {keys,fullArt}=timeline(id)
   let i=0
   while(i+1<keys.length&&2*t>=keys[i].t+keys[i+1].t)i++
   const {f,t:at,dx:shift}=keys[i]
+  if(fullArt)return project(f,0,0)
   // Register the full drawing in court space. Only translate, never stretch a limb.
   const travel=catalog[id].body
   const dx=t===at?shift:register(id,t,f)
@@ -140,6 +155,12 @@ const YunaArt=(()=>{
  }
  function player(c,image,{f,x,y,scale,joints,gear},dark,bones){
   const [a,b,w,h]=f.clip
+  if(f.fullArt){
+   c.save();c.translate(x,y);c.scale(scale,scale)
+   c.drawImage(image,a,b,w,h,0,0,w,h)
+   c.restore()
+   return
+  }
   if(f.behind)racket(c,gear,dark)
   c.save();c.translate(x,y);c.scale(scale,scale)
   if(f.cut)c.clip(new Path2D('M0 0H'+w+'V'+h+'H0Z '+f.cut),'evenodd')
@@ -180,9 +201,12 @@ const YunaArt=(()=>{
   line(c,[[5,-3],[5,3]],'#762bbe',2)
   c.restore()
  }
- function camera(c,zoom,{joints:j,gear:g}){
+ function camera(c,zoom,{f,joints:j,gear:g}){
   let x=200,y=200,w=400
-  if(zoom==='grip'){
+  if(f.fullArt&&zoom){
+   const rect=f.zoom?.[zoom]||(zoom==='feet'?[110,248,180,140]:zoom==='grip'?[130,30,180,180]:[85,20,230,230])
+   w=Math.max(rect[2],rect[3]);x=rect[0]+rect[2]/2;y=rect[1]+rect[3]/2
+  }else if(zoom==='grip'){
    x=g.ox+Math.cos(g.deg)*g.len/2;y=g.oy+Math.sin(g.deg)*g.len/2;w=95
   }else if(zoom==='upper'){
    const points=[j[0],j[1],j[2],j[3],j[6],g.head,[j[0][0],j[0][1]-74]]
@@ -214,7 +238,7 @@ const YunaArt=(()=>{
   c.save();c.lineCap=c.lineJoin='round';c.imageSmoothingQuality='high'
   camera(c,zoom,state)
   if(!zoom){
-   const [,y,w]=f.shadow,x=(joints[5][0]+joints[8][0])/2
+   const [sx,y,w]=f.shadow,x=f.fullArt?sx:(joints[5][0]+joints[8][0])/2
    c.save();c.translate(x,y);c.scale(w,10)
    const shadow=c.createRadialGradient(0,0,0,0,0,1)
    shadow.addColorStop(0,'#240b5066');shadow.addColorStop(1,'#240b5000')
@@ -222,7 +246,7 @@ const YunaArt=(()=>{
   }
   const ink=dark?'#d8acff':'#7732b4',gold=dark?'#ffd36a':'#fd8929'
   if(guides&&ball){
-   if(t>.41&&t<.77){
+   if(!f.fullArt&&t>.41&&t<.77){
     const from=headPath(Math.max(.4,t-.116)),[x,y]=gear.head
     const dx=x-from[0],dy=y-from[1]
     if(Math.hypot(dx,dy)>12){
@@ -236,9 +260,9 @@ const YunaArt=(()=>{
    }
   }
   player(c,entry.image,state,dark,bones)
-  if(guides){
+  if(guides&&(!f.fullArt||Math.abs(time-hit)<.06)){
    const foot=s.family==='feet',grip=s.family==='grip'
-   const cue=foot?joints[t<.3?5:t<.72?4:8]:grip?[gear.ox,gear.oy]:
+   const cue=f.fullArt?gear.head:foot?joints[t<.3?5:t<.72?4:8]:grip?[gear.ox,gear.oy]:
     t<.25?joints[3]:t<.375?joints[0]:t<.48?joints[1]:t<.555?joints[2]:t<.686?gear.head:t<.8?joints[2]:joints[3]
    const color=cue===gear.head?gold:ink
    oval(c,...cue,10,10,color+'28',color,1.8)
